@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v2-food-water';
+const CACHE = 'moja-forma-v4-product-types-favorites';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
