@@ -235,36 +235,44 @@ function render(){
  const wh=dayWorkouts().map(x=>`<div class="item"><div class="row"><b>${esc(x.type)}</b><button class="danger" onclick="delWorkout('${x.id}')">Usuń</button></div><div class="tag">${new Date(x.start).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}–${new Date(x.end).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} · ${x.minutes} min · ${x.kcal} kcal całkowitych</div></div>`).join('');
  $('todayWorkouts').innerHTML=wh||'<div class="empty">Nie dodano treningu.</div>';$('workList').innerHTML=[...db.workouts].reverse().map(x=>`<div class="item"><b>${esc(x.type)}</b><div class="tag">${x.date} · ${x.minutes} min · ${x.kcal} kcal</div></div>`).join('')||'<div class="empty">Brak treningów.</div>';
 }
-// Przestawianie posilkow uchwytem: dotyk rozpoczyna przeciaganie natychmiast.
+// Przestawianie posilkow: natywne zdarzenia touch dla Androida + pointer dla myszy.
 (function enableMealReorder(){
- const host=$('todayMeals');let active=null,pointerId=null;
- const finish=()=>{
+ const host=$('todayMeals');let active=null,touchId=null;
+ function moveBeforePoint(x,y){
+  if(!active)return;
+  const target=document.elementFromPoint(x,y)?.closest('.meal-entry');
+  if(!target||target===active||target.parentElement!==host)return;
+  const r=target.getBoundingClientRect();
+  if(y<r.top+r.height/2)host.insertBefore(active,target);else host.insertBefore(active,target.nextSibling);
+ }
+ function finish(){
   if(!active)return;
   const ids=[...host.querySelectorAll('.meal-entry')].map(el=>el.dataset.foodId);
   const daySet=new Set(dayFoods().map(f=>String(f.id)));
   const orderedMap=new Map(db.foods.filter(f=>daySet.has(String(f.id))).map(f=>[String(f.id),f]));
   const ordered=ids.map(id=>orderedMap.get(String(id))).filter(Boolean);let n=0;
   db.foods=db.foods.map(f=>daySet.has(String(f.id))?ordered[n++]:f);
-  active.classList.remove('dragging','drag-over');active=null;pointerId=null;save();
- };
- host.addEventListener('pointerdown',e=>{
-  const handle=e.target.closest('.meal-drag-handle');if(!handle)return;
-  if(e.pointerType==='mouse'&&e.button!==0)return;
+  active.classList.remove('dragging','drag-over');active=null;touchId=null;save();
+ }
+ host.addEventListener('touchstart',e=>{
+  const handle=e.target.closest('.meal-drag-handle');if(!handle||!e.changedTouches.length)return;
   const item=handle.closest('.meal-entry');if(!item)return;
-  e.preventDefault();active=item;pointerId=e.pointerId;item.classList.add('dragging');
-  try{handle.setPointerCapture(pointerId)}catch(_){}
+  e.preventDefault();const t=e.changedTouches[0];touchId=t.identifier;active=item;active.classList.add('dragging');
+ },{passive:false});
+ document.addEventListener('touchmove',e=>{
+  if(!active||touchId===null)return;
+  const t=[...e.changedTouches].find(x=>x.identifier===touchId);if(!t)return;
+  if(e.cancelable)e.preventDefault();moveBeforePoint(t.clientX,t.clientY);
+ },{passive:false});
+ document.addEventListener('touchend',e=>{if(active&&[...e.changedTouches].some(x=>x.identifier===touchId))finish();},{passive:true});
+ document.addEventListener('touchcancel',e=>{if(active&&[...e.changedTouches].some(x=>x.identifier===touchId))finish();},{passive:true});
+ // Obsługa przeciągania myszą na komputerach.
+ host.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse')return;const handle=e.target.closest('.meal-drag-handle');if(!handle||e.button!==0)return;
+  active=handle.closest('.meal-entry');if(!active)return;active.classList.add('dragging');
  });
- host.addEventListener('pointermove',e=>{
-  if(!active||e.pointerId!==pointerId)return;
-  if(e.cancelable)e.preventDefault();
-  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.meal-entry');
-  if(!target||target===active||target.parentElement!==host)return;
-  const r=target.getBoundingClientRect();
-  if(e.clientY<r.top+r.height/2)host.insertBefore(active,target);else host.insertBefore(active,target.nextSibling);
- });
- host.addEventListener('pointerup',e=>{if(active&&e.pointerId===pointerId)finish()});
- host.addEventListener('pointercancel',e=>{if(active&&e.pointerId===pointerId)finish()});
- host.addEventListener('lostpointercapture',()=>{if(active)finish()});
+ document.addEventListener('pointermove',e=>{if(active&&e.pointerType==='mouse'&&e.buttons)moveBeforePoint(e.clientX,e.clientY)});
+ document.addEventListener('pointerup',e=>{if(active&&e.pointerType==='mouse')finish()});
 })();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWater=id=>{db.water=db.water.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};
