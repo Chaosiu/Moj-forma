@@ -36,7 +36,6 @@ h2{font-size:18px;margin:4px 0 13px}.empty{color:var(--muted);padding:12px 0}
 <main>
 <section id="home" class="active">
  <div class="grid">
-  <div class="card"><div class="kicker">Zjedzone</div><div class="big" id="inKcal">0 kcal</div><div class="sub" id="inGoal">Cel: 2 000 kcal</div><div class="bar"><div class="fill" id="inBar" style="width:0;background:var(--blue)"></div></div></div>
   <div class="card"><div class="kicker">Zużyte</div><div class="big" id="outKcal">0 kcal</div><div class="sub" id="outProgress">Postęp dziennego zużycia: 0%</div><div class="bar stacked"><div class="segment life" id="outPassiveSegment" style="width:0"></div><div class="segment exercise" id="outTrainingSegment" style="width:0"></div></div><div class="legend"><span><i class="dot life"></i>Życie</span><span><i class="dot exercise"></i>Trening</span></div></div>
   <div class="card"><div class="kicker">Bilans</div><div class="big" id="balance">0 kcal</div><div class="sub" id="balanceText">Zjedzone minus zużyte</div></div>
   <div class="card"><div class="kicker">Waga</div><div class="big" id="weightNow">89 kg</div><div class="sub" id="weightDate">Ostatni zapis</div></div>
@@ -49,22 +48,36 @@ h2{font-size:18px;margin:4px 0 13px}.empty{color:var(--muted);padding:12px 0}
   <div class="legend"><span><i class="dot life"></i>Życie</span><span><i class="dot exercise"></i>Trening</span></div>
   <div class="note">Jeden pasek pokazuje całe zużycie: szary to życie, zielony to trening. Kalorie treningu zastępują szacowane zużycie z czasu ćwiczeń.</div>
  </div>
- <div class="card"><h2>Dzisiejsze posiłki</h2><div id="todayMeals" class="empty">Nie dodano jeszcze jedzenia.</div></div>
+ <div class="card"><h2>Dostarczenie energii</h2>
+  <div class="row"><span>Jedzenie i napoje dzisiaj</span><b id="intakeKcal">0 kcal</b></div>
+  <div class="sub" id="intakeGoal">Cel: 1 800 kcal</div>
+  <div class="bar" style="height:18px;margin-top:12px"><div class="fill" id="intakeSegment" style="width:0;background:var(--blue)"></div></div>
+  <div class="sub" id="fluidSummary" style="margin:8px 0">Płyny łącznie: 0 ml · czysta woda: 0 ml</div><div class="note">Pasek pokazuje kalorie ze wszystkich dodanych dzisiaj produktów i napojów. Woda i napoje bez kalorii nie zwiększają wartości kcal. Płyny obejmują czystą wodę oraz produkty zapisane w ml, np. kawę, sok i zupę.</div>
+ </div>
+ <div class="card"><h2>Dzisiejsze posiłki i napoje</h2><div id="todayMeals" class="empty">Nie dodano jeszcze jedzenia ani napojów.</div></div>
  <div class="card"><h2>Dzisiejsze treningi</h2><div id="todayWorkouts" class="empty">Nie dodano treningu.</div></div>
 </section>
 <section id="food">
- <div class="card"><h2>Dodaj produkt</h2>
+ <div class="card"><h2>Dodaj jedzenie lub napój</h2>
   <label>Kod kreskowy (możesz wpisać ręcznie)</label><input id="barcode" inputmode="numeric" placeholder="np. 590...">
-  <div class="actions"><button id="lookup">Szukaj produktu online</button><button class="secondary" id="scan">Skanuj aparatem</button></div><div id="scanStatus" class="sub" style="margin-top:8px"></div>
-  <label>Nazwa produktu</label><input id="foodName" placeholder="np. jogurt naturalny">
+  <div class="actions"><button id="lookup">Szukaj po kodzie</button><button class="secondary" id="scan">Skanuj aparatem</button></div><div id="scanStatus" class="sub" style="margin-top:8px"></div>
+  <label>Wyszukaj produkt po nazwie</label><div class="actions" style="align-items:end"><div style="flex:1"><input id="searchName" placeholder="np. kawa, chleb, bułka, ogórek"></div><button id="searchByName">Szukaj w bazie</button></div>
+  <div id="searchResults" class="note" style="display:none;margin-top:8px"></div>
   <div class="formgrid">
-   <div><label>Kalorie / 100 g</label><input id="fKcal" type="number" min="0"></div><div><label>Białko / 100 g</label><input id="fProtein" type="number" min="0" step=".1"></div>
-   <div><label>Tłuszcz / 100 g</label><input id="fFat" type="number" min="0" step=".1"></div><div><label>Cukry / 100 g</label><input id="fSugar" type="number" min="0" step=".1"></div>
-   <div><label>Ile zjedzono (g)</label><input id="fGrams" type="number" min="1" value="100"></div>
-   <div><label>Posiłek</label><select id="mealType"><option>Śniadanie</option><option>Drugie śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąska</option></select></div>
+   <div><label>Ilość (g lub ml)</label><input id="fGrams" type="number" min="1" value="100"></div>
+   <div><label>Jednostka ilości</label><select id="foodUnit"><option value="g">gramy (g)</option><option value="ml">mililitry (ml)</option></select></div>
   </div>
-  <button id="addFood" style="width:100%;margin-top:14px">Dodaj do dzisiejszego jedzenia</button>
+  <label>Nazwa produktu</label><input id="foodName" placeholder="np. kawa czarna, chleb żytni">
+  <label>Rodzaj produktu</label><select id="foodKind"><option value="solid">Produkt stały</option><option value="drink">Napój</option><option value="soup_vegan">Zupa wegańska</option><option value="soup_meat">Zupa na mięsie</option></select>
+  <div class="sub" id="kindHint" style="margin:6px 0 10px">Jednostka i rodzaj można zmienić ręcznie. Wartości odżywcze są podawane na 100 g lub 100 ml.</div>
+  <div class="formgrid">
+   <div><label>Kalorie / 100 g lub 100 ml</label><input id="fKcal" type="number" min="0"></div><div><label>Białko / 100 g lub 100 ml</label><input id="fProtein" type="number" min="0" step=".1"></div>
+   <div><label>Tłuszcz / 100 g lub 100 ml</label><input id="fFat" type="number" min="0" step=".1"></div><div><label>Cukry / 100 g lub 100 ml</label><input id="fSugar" type="number" min="0" step=".1"></div>
+   <div><label>Posiłek</label><select id="mealType"><option>Śniadanie</option><option>Drugie śniadanie</option><option>Obiad</option><option>Podwieczorek</option><option>Kolacja</option><option>Przekąska</option><option>Napój</option></select></div>
+  </div>
+  <button id="addFood" style="width:100%;margin-top:14px">Dodaj do dzisiejszego spożycia</button>
  </div>
+ <div class="card"><h2>Dodaj wypitą wodę</h2><div class="formgrid"><div><label>Ilość wody (ml)</label><input id="waterAmount" type="number" min="1" step="50" value="250"></div><div style="display:flex;align-items:end"><button id="addWater" style="width:100%">Dodaj wodę</button></div></div><div class="sub" id="waterToday">Dzisiaj: 0 ml</div></div>
  <div class="card"><h2>Dodane dzisiaj</h2><div id="foodList" class="empty">Brak produktów.</div></div>
 </section>
 <section id="training">
@@ -99,11 +112,18 @@ h2{font-size:18px;margin:4px 0 13px}.empty{color:var(--muted);padding:12px 0}
 <script>
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-const defaults={profile:{height:186,age:null,sex:'',weight:89,goalKcal:2000,activity:1.2,goalProtein:130,goalFat:65,goalSugar:50},foods:[],workouts:[],weights:[{date:today(),kg:89}]};
+const defaults={profile:{height:186,age:null,sex:'',weight:89,goalKcal:2000,activity:1.2,goalProtein:130,goalFat:65,goalSugar:50},foods:[],water:[],workouts:[],weights:[{date:today(),kg:89}]};
 let db;try{db=JSON.parse(localStorage.getItem('mojaFormaDB'))||structuredClone(defaults)}catch(e){db=structuredClone(defaults)}
+if(!Array.isArray(db.water))db.water=[];
 function save(){localStorage.setItem('mojaFormaDB',JSON.stringify(db));render()}
 function fmt(n){return Math.round(n).toLocaleString('pl-PL')}
 function dayFoods(){return db.foods.filter(x=>x.date===today())}
+function dayWater(){return (db.water||[]).filter(x=>x.date===today())}
+function pureWaterMl(){return dayWater().reduce((a,x)=>a+Number(x.ml||0),0)}
+function otherFluidsMl(){return dayFoods().reduce((a,x)=>a+((x.unit==='ml')?Number(x.grams||0):0),0)}
+function totalFluidsMl(){return pureWaterMl()+otherFluidsMl()}
+function inferKind(name){let n=(name||'').toLowerCase();if(/zup|barszcz|ros[oó]ł|krem\s/.test(n))return /wege|wegań|vegan/.test(n)?'soup_vegan':'soup_meat';if(/kawa|herbata|sok|woda|mleko|nap[oó]j|cola|lemoniada|kefir|ma[sś]lanka|w[oó]dka|piwo|wino/.test(n))return 'drink';return 'solid'}
+function applyKind(kind){$('foodKind').value=kind;$('foodUnit').value=(kind==='solid'?'g':'ml');$('fGrams').value=(kind==='solid'?100:250);}
 function dayWorkouts(){return db.workouts.filter(x=>x.date===today())}
 function bmr(){let p=db.profile;if(!p.age||!p.height||!p.weight||!p.sex)return 0;return 10*p.weight+6.25*p.height-5*p.age+(p.sex==='male'?5:-161)}
 function intervals(){return dayWorkouts().map(w=>({start:Number(w.start),end:Number(w.end),kcal:Number(w.kcal)}))}
@@ -128,29 +148,108 @@ function expectedDailyOut(){
 function render(){
  const m=macroTotals(),passive=passiveToday(),training=workoutTotal(),out=passive+training,expected=expectedDailyOut(),bal=m.kcal-out,goal=Number(db.profile.goalKcal)||2000;
  const progress=Math.min(100,out/expected*100),passivePct=Math.min(100,passive/expected*100),trainingPct=Math.min(100,training/expected*100);
- $('inKcal').textContent=fmt(m.kcal)+' kcal';$('inGoal').textContent='Cel: '+fmt(goal)+' kcal';$('inBar').style.width=Math.min(100,m.kcal/expected*100)+'%';
+ $('intakeKcal').textContent=fmt(m.kcal)+' kcal';$('intakeGoal').textContent='Cel: '+fmt(goal)+' kcal';$('intakeSegment').style.width=Math.min(100,m.kcal/Math.max(goal,1)*100)+'%';$('fluidSummary').textContent='Płyny łącznie: '+fmt(totalFluidsMl())+' ml · czysta woda: '+fmt(pureWaterMl())+' ml';$('waterToday').textContent='Dzisiaj dodano czystej wody: '+fmt(pureWaterMl())+' ml · łącznie płynów: '+fmt(totalFluidsMl())+' ml';
  $('outKcal').textContent=fmt(out)+' kcal';$('outPassiveSegment').style.width=passivePct+'%';$('outTrainingSegment').style.width=trainingPct+'%';$('detailPassiveSegment').style.width=passivePct+'%';$('detailTrainingSegment').style.width=trainingPct+'%';$('outProgress').textContent='Postęp dziennego zużycia: '+Math.round(progress)+'% · plan na dziś: '+fmt(expected)+' kcal';
  $('balance').textContent=(bal>0?'+':'')+fmt(bal)+' kcal';$('balance').style.color=bal<=0?'var(--green)':'var(--orange)';$('balanceText').textContent=bal<=0?'Deficyt względem szacowanego zużycia':'Nadwyżka względem szacowanego zużycia';
  $('weightNow').textContent=(db.weights.at(-1)?.kg??db.profile.weight)+' kg';$('weightDate').textContent=db.weights.at(-1)?.date||'Brak pomiaru';
  $('passiveKcal').textContent=fmt(passive)+' kcal';$('trainingKcal').textContent=fmt(training)+' kcal';
  const specs=[['Białko',m.protein,db.profile.goalProtein,'g'],['Tłuszcze',m.fat,db.profile.goalFat,'g'],['Cukry',m.sugar,db.profile.goalSugar,'g']];
  $('macroBars').innerHTML=specs.map(([n,v,g,u])=>`<div class="macro"><div class="row"><b>${n}</b><span>${v.toFixed(1)} / ${g} ${u}</span></div><div class="bar"><div class="fill" style="width:${Math.min(100,v/Math.max(g,1)*100)}%"></div></div><div class="sub">${Math.round(v/Math.max(g,1)*100)}% dziennego celu</div></div>`).join('');
- const mealHtml=dayFoods().map(x=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="delFood('${x.id}')">Usuń</button></div><div class="tag">${esc(x.meal)} · ${x.grams} g · ${fmt(x.kcal*x.grams/100)} kcal · B ${(x.protein*x.grams/100).toFixed(1)} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
- $('todayMeals').innerHTML=mealHtml||'<div class="empty">Nie dodano jeszcze jedzenia.</div>';$('foodList').innerHTML=mealHtml||'<div class="empty">Brak produktów.</div>';
+ const mealHtml=dayFoods().map(x=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="delFood('${x.id}')">Usuń</button></div><div class="tag">${esc(x.meal)} · ${x.grams} ${x.unit||'g'} · ${fmt(x.kcal*x.grams/100)} kcal · B ${(x.protein*x.grams/100).toFixed(1)} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
+ const waterHtml=dayWater().map(x=>`<div class="item"><div class="row"><b>Woda</b><button class="danger" onclick="delWater('${x.id}')">Usuń</button></div><div class="tag">${x.ml} ml · 0 kcal</div></div>`).join('');$('todayMeals').innerHTML=(mealHtml+waterHtml)||'<div class="empty">Nie dodano jeszcze jedzenia ani napojów.</div>';$('foodList').innerHTML=(mealHtml+waterHtml)||'<div class="empty">Brak produktów.</div>';
  const wh=dayWorkouts().map(x=>`<div class="item"><div class="row"><b>${esc(x.type)}</b><button class="danger" onclick="delWorkout('${x.id}')">Usuń</button></div><div class="tag">${new Date(x.start).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}–${new Date(x.end).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} · ${x.minutes} min · ${x.kcal} kcal całkowitych</div></div>`).join('');
  $('todayWorkouts').innerHTML=wh||'<div class="empty">Nie dodano treningu.</div>';$('workList').innerHTML=[...db.workouts].reverse().map(x=>`<div class="item"><b>${esc(x.type)}</b><div class="tag">${x.date} · ${x.minutes} min · ${x.kcal} kcal</div></div>`).join('')||'<div class="empty">Brak treningów.</div>';
  $('weightList').innerHTML=[...db.weights].reverse().map(x=>`<div class="item"><b>${x.kg} kg</b><div class="tag">${x.date}</div></div>`).join('')||'<div class="empty">Brak pomiarów.</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};
+window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWater=id=>{db.water=db.water.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));});
-$('addFood').onclick=()=>{let name=$('foodName').value.trim(),grams=Number($('fGrams').value);if(!name||!grams||grams<=0){alert('Wpisz nazwę produktu i prawidłową gramaturę.');return}db.foods.push({id:crypto.randomUUID(),date:today(),name,meal:$('mealType').value,grams,kcal:Number($('fKcal').value)||0,protein:Number($('fProtein').value)||0,fat:Number($('fFat').value)||0,sugar:Number($('fSugar').value)||0});save();$('foodName').value='';$('fGrams').value=100;};
+$('addFood').onclick=()=>{let name=$('foodName').value.trim(),grams=Number($('fGrams').value),unit=$('foodUnit').value;if(!name||!grams||grams<=0){alert('Wpisz nazwę produktu i prawidłową ilość.');return}db.foods.push({id:crypto.randomUUID(),date:today(),name,meal:$('mealType').value,grams,unit,kind:$('foodKind').value,kcal:Number($('fKcal').value)||0,protein:Number($('fProtein').value)||0,fat:Number($('fFat').value)||0,sugar:Number($('fSugar').value)||0});save();$('foodName').value='';$('searchName').value='';$('fGrams').value=unit==='ml'?250:100;};
+$('foodName').addEventListener('input',()=>{let k=inferKind($('foodName').value),unit=k==='solid'?'g':'ml',old=$('foodUnit').value;if(unit!==old){if(unit==='ml'&&Number($('fGrams').value)===100)$('fGrams').value=250;if(unit==='g'&&Number($('fGrams').value)===250)$('fGrams').value=100;}$('foodKind').value=k;$('foodUnit').value=unit;});
+$('foodKind').addEventListener('change',()=>{let k=$('foodKind').value,unit=k==='solid'?'g':'ml',old=$('foodUnit').value;if(unit!==old){if(unit==='ml'&&Number($('fGrams').value)===100)$('fGrams').value=250;if(unit==='g'&&Number($('fGrams').value)===250)$('fGrams').value=100;}$('foodUnit').value=unit;});
+$('addWater').onclick=()=>{let ml=Number($('waterAmount').value);if(!ml||ml<1){alert('Podaj ilość wody w ml.');return}db.water.push({id:crypto.randomUUID(),date:today(),ml});save()};
 $('addWorkout').onclick=()=>{let minutes=Number($('workMinutes').value),kcal=Number($('workKcal').value);if(!minutes||minutes<1||!kcal||kcal<1){alert('Podaj czas i całkowite kalorie treningu.');return}let end=Date.now(),start=end-minutes*60000;if(new Date(start).toDateString()!==new Date(end).toDateString()){alert('Na razie trening musi mieścić się w dzisiejszym dniu.');return}if(intervals().some(i=>start<i.end&&end>i.start)){alert('Ten czas pokrywa się z innym zapisanym treningiem.');return}db.workouts.push({id:crypto.randomUUID(),date:today(),type:$('workType').value,minutes,kcal,start,end});save();alert('Trening zapisany. W tym przedziale zużycie życiowe zostało zastąpione kaloriami treningu.');};
 $('addWeight').onclick=()=>{let kg=Number($('weightInput').value);if(!kg||kg<30||kg>300){alert('Sprawdź wagę.');return}db.weights.push({date:today(),kg});db.profile.weight=kg;$('profileWeight').value=kg;save()};
 $('saveSettings').onclick=()=>{let p=db.profile;p.height=Number($('height').value);p.age=Number($('age').value);p.sex=$('sex').value;p.weight=Number($('profileWeight').value);p.goalKcal=Number($('goalKcal').value);p.activity=Number($('activity').value);p.goalProtein=Number($('goalProtein').value);p.goalFat=Number($('goalFat').value);p.goalSugar=Number($('goalSugar').value);save();alert('Ustawienia zapisane.')};
 function loadSettings(){let p=db.profile;for(let k of ['height','age','sex','weight','goalKcal','activity','goalProtein','goalFat','goalSugar']){let el=$(k==='weight'?'profileWeight':k);if(el)el.value=p[k]??''}}
-$('lookup').onclick=async()=>{let code=$('barcode').value.trim();if(!code){alert('Wpisz kod kreskowy.');return}$('scanStatus').textContent='Szukam w Open Food Facts…';try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('Nie znaleziono produktu.');let p=j.product,n=p.nutriments||{};$('foodName').value=p.product_name_pl||p.product_name||'Produkt '+code;$('fKcal').value=n['energy-kcal_100g']??(n['energy-kj_100g']?Math.round(n['energy-kj_100g']/4.184):'');$('fProtein').value=n.proteins_100g??'';$('fFat').value=n.fat_100g??'';$('fSugar').value=n.sugars_100g??'';$('scanStatus').textContent='Produkt znaleziony. Sprawdź etykietę i potwierdź dane przed dodaniem.'}catch(e){$('scanStatus').textContent=e.message+' Możesz wpisać dane ręcznie.'}};
-$('scan').onclick=async()=>{if(!('BarcodeDetector'in window)){$('scanStatus').textContent='Ta przeglądarka nie obsługuje skanera wbudowanego. Wpisz kod ręcznie albo użyj wyszukiwania.';return}try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let video=document.createElement('video');video.srcObject=stream;video.setAttribute('playsinline','');await video.play();let wrap=document.createElement('div');wrap.style='position:fixed;inset:0;background:#000e;z-index:20;display:grid;place-items:center;padding:20px';let close=document.createElement('button');close.textContent='Zamknij skaner';let msg=document.createElement('p');msg.textContent='Skieruj aparat na kod kreskowy';let box=document.createElement('div');box.style='width:min(90vw,500px);background:#152238;padding:15px;border-radius:15px;text-align:center';box.append(video,msg,close);wrap.append(box);document.body.append(wrap);let detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});let active=true;close.onclick=()=>{active=false;stream.getTracks().forEach(t=>t.stop());wrap.remove()};async function tick(){if(!active)return;try{let codes=await detector.detect(video);if(codes.length){$('barcode').value=codes[0].rawValue;close.click();$('lookup').click();return}}catch(e){}requestAnimationFrame(tick)}tick()}catch(e){$('scanStatus').textContent='Nie udało się uruchomić aparatu. Sprawdź uprawnienia.'}};
+function fillProduct(p){let n=p.nutriments||{},name=p.product_name_pl||p.product_name||p.product_name_en||'Produkt';$('foodName').value=name;$('searchName').value=name;$('fKcal').value=n['energy-kcal_100g']??(n['energy-kj_100g']?Math.round(n['energy-kj_100g']/4.184):'');$('fProtein').value=n.proteins_100g??'';$('fFat').value=n.fat_100g??'';$('fSugar').value=n.sugars_100g??'';let kind=inferKind(name);applyKind(kind);$('scanStatus').textContent='Dane pobrane z Open Food Facts. Sprawdź nazwę, porcję i wartości przed dodaniem.'}
+$('lookup').onclick=async()=>{let code=$('barcode').value.trim();if(!code){alert('Wpisz kod kreskowy.');return}$('scanStatus').textContent='Szukam w Open Food Facts…';try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('Nie znaleziono produktu.');fillProduct(j.product)}catch(e){$('scanStatus').textContent=e.message+' Możesz wpisać dane ręcznie.'}};
+$('searchByName').onclick=async()=>{let q=$('searchName').value.trim();if(!q){alert('Wpisz nazwę produktu.');return}let kind=$('foodKind').value;if(q.toLowerCase().includes('zup')||kind.startsWith('soup_'))q+=' '+(kind==='soup_vegan'?'wegańska':'na mięsie');$('searchResults').style.display='block';$('searchResults').textContent='Szukam produktów…';try{let url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=10&fields=product_name,product_name_pl,brands,nutriments,quantity,code';let r=await fetch(url);if(!r.ok)throw Error('Baza chwilowo niedostępna');let j=await r.json(),items=(j.products||[]).filter(p=>p.product_name||p.product_name_pl);if(!items.length){$('searchResults').textContent='Nie znaleziono produktu. Spróbuj innej nazwy albo wpisz wartości ręcznie.';return}$('searchResults').innerHTML='<b>Wybierz właściwy produkt:</b>'+items.map((p,i)=>`<button type="button" class="secondary" data-result="${i}" style="display:block;width:100%;text-align:left;margin-top:7px">${esc(p.product_name_pl||p.product_name)}${p.brands?' · '+esc(p.brands):''}</button>`).join('');$('searchResults').querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>{let p=items[Number(b.dataset.result)];fillProduct(p);$('searchResults').style.display='none';$('barcode').value=p.code||'';});}catch(e){$('searchResults').textContent='Nie udało się połączyć z bazą. Możesz wpisać produkt ręcznie.'}};
+$('scan').onclick=async()=>{
+ if(!('BarcodeDetector'in window)){
+  $('scanStatus').textContent='Ta przeglądarka nie obsługuje skanera wbudowanego. Wpisz kod ręcznie albo użyj wyszukiwania.';
+  return;
+ }
+ let stream=null, video=null, wrap=null, active=false, raf=0, historyAdded=false;
+ const cleanup=()=>{
+  if(!active && !stream && !wrap) return;
+  active=false;
+  if(raf) cancelAnimationFrame(raf);
+  if(video){try{video.pause();}catch(e){};video.srcObject=null;}
+  if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+  if(wrap){wrap.remove();wrap=null;}
+  window.removeEventListener('popstate',onBack);
+  $('scanStatus').textContent='Skaner został bezpiecznie zamknięty.';
+ };
+ const onBack=()=>{cleanup();};
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+  video=document.createElement('video');
+  video.srcObject=stream;
+  video.setAttribute('playsinline','');
+  video.setAttribute('autoplay','');
+  video.style='width:100%;max-height:65vh;object-fit:contain;border-radius:12px;background:#000';
+  await video.play();
+
+  wrap=document.createElement('div');
+  wrap.style='position:fixed;inset:0;background:#050914f5;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+  let box=document.createElement('div');
+  box.style='width:min(94vw,520px);background:#152238;color:#fff;padding:18px;border-radius:18px;text-align:center;box-sizing:border-box;box-shadow:0 12px 40px #0008';
+  let heading=document.createElement('h2');
+  heading.textContent='Skanowanie kodu';
+  heading.style='margin:0 0 12px;font-size:22px';
+  let msg=document.createElement('p');
+  msg.textContent='Skieruj aparat na kod kreskowy produktu.';
+  msg.style='color:#cbd5e1;margin:12px 0 18px';
+  let close=document.createElement('button');
+  close.type='button';
+  close.textContent='✕  Zakończ skanowanie i wróć';
+  close.style='width:100%;min-height:54px;background:#d94b59;color:white;border:0;border-radius:12px;font-size:17px;font-weight:700;padding:12px;cursor:pointer';
+  close.onclick=()=>{
+   const shouldGoBack=historyAdded && history.state && history.state.moFormaScanner;
+   cleanup();
+   if(shouldGoBack) history.back();
+  };
+  box.append(heading,video,msg,close);
+  wrap.append(box);
+  document.body.append(wrap);
+  active=true;
+
+  // Android/browser Back closes the scanner instead of leaving the app.
+  history.pushState({...(history.state||{}),moFormaScanner:true},'','#skaner');
+  historyAdded=true;
+  window.addEventListener('popstate',onBack,{once:true});
+
+  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+  const tick=async()=>{
+   if(!active)return;
+   try{
+    const codes=await detector.detect(video);
+    if(codes.length && active){
+     $('barcode').value=codes[0].rawValue;
+     cleanup();
+     $('lookup').click();
+     return;
+    }
+   }catch(e){}
+   if(active) raf=requestAnimationFrame(tick);
+  };
+  tick();
+ }catch(e){
+  cleanup();
+  $('scanStatus').textContent='Nie udało się uruchomić aparatu. Sprawdź uprawnienia przeglądarki i spróbuj ponownie.';
+ }
+};
 $('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moja-forma-kopia-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
 $('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.profile||!Array.isArray(x.foods)||!Array.isArray(x.workouts))throw Error();db=x;save();loadSettings();alert('Dane zaimportowane.')}catch(e){alert('Nieprawidłowy plik kopii zapasowej.')}};
 loadSettings();render();setInterval(render,60000);
