@@ -1,5 +1,5 @@
-const CACHE = 'moja-forma-v4-product-types-favorites';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'moja-forma-v7-meals-reset';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
