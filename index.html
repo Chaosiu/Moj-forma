@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Moja Forma</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--muted:#91a0b7;--line:#263449;--green:#32c783;--blue:#55a5ff;--orange:#f5ae4e;--red:#ed7580}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(145deg,#17263b,#101827)}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}
+.kicker{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.07em}.big{font-size:27px;font-weight:750;margin:4px 0}.sub{color:var(--muted);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.bar{height:11px;background:#29364a;border-radius:20px;overflow:hidden;margin:8px 0 4px}.fill{height:100%;border-radius:20px;background:var(--green)}
+.macro{margin:14px 0}.macro .fill{background:var(--blue)}.macro:nth-of-type(3) .fill{background:var(--orange)}.macro:nth-of-type(4) .fill{background:var(--red)}
+button{border:0;border-radius:12px;padding:12px 14px;background:#2869b7;color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#26364d;color:#eaf1fa}button.danger{background:#542b35;color:#ffdce0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111b2b;border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:180px;padding:11px 6px;background:transparent;color:var(--muted)}nav button.active{background:#243750;color:white}
+section{display:none}section.active{display:block}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #34445c;border-radius:10px;background:#0e1726;color:white;font-size:16px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}.tag{font-size:11px;color:var(--muted)}
+.note{background:#202d40;padding:11px;border-radius:10px;color:#c5d1e1;font-size:12px;line-height:1.45}
+h2{font-size:18px;margin:4px 0 13px}.empty{color:var(--muted);padding:12px 0}
+@media(min-width:650px){main{padding-top:22px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Moja Forma</h1><p>Dziennik diety, wagi i treningów · dane tylko na tym urządzeniu</p></header>
+<main>
+<section id="home" class="active">
+ <div class="grid">
+  <div class="card"><div class="kicker">Zjedzone</div><div class="big" id="inKcal">0 kcal</div><div class="sub" id="inGoal">Cel: 2 000 kcal</div><div class="bar"><div class="fill" id="inBar" style="width:0;background:var(--blue)"></div></div></div>
+  <div class="card"><div class="kicker">Zużyte</div><div class="big" id="outKcal">0 kcal</div><div class="sub">Pasywne + trening</div><div class="bar"><div class="fill" id="outBar" style="width:0"></div></div></div>
+  <div class="card"><div class="kicker">Bilans</div><div class="big" id="balance">0 kcal</div><div class="sub" id="balanceText">Zjedzone minus zużyte</div></div>
+  <div class="card"><div class="kicker">Waga</div><div class="big" id="weightNow">89 kg</div><div class="sub" id="weightDate">Ostatni zapis</div></div>
+ </div>
+ <div class="card"><h2>Makroskładniki dzisiaj</h2>
+  <div id="macroBars"></div>
+  <div class="sub">Cukry są częścią węglowodanów – nie dodajemy ich drugi raz do kalorii.</div>
+ </div>
+ <div class="card"><h2>Zużycie energii</h2>
+  <div class="row"><span>Życie (szacowane)</span><b id="passiveKcal">0 kcal</b></div>
+  <div class="bar"><div class="fill" id="passiveBar" style="width:0;background:#71839e"></div></div>
+  <div class="row"><span>Treningi (całkowite kcal)</span><b id="trainingKcal">0 kcal</b></div>
+  <div class="bar"><div class="fill" id="trainingBar" style="width:0"></div></div>
+  <div class="note">Wpisane kalorie treningu zastępują szacowane zużycie pasywne z czasu treningu. W tym przedziale nie doliczamy ani kalorii spoczynkowych, ani zwykłej aktywności – dzięki temu nie ma podwójnego liczenia.</div>
+ </div>
+ <div class="card"><h2>Dzisiejsze posiłki</h2><div id="todayMeals" class="empty">Nie dodano jeszcze jedzenia.</div></div>
+ <div class="card"><h2>Dzisiejsze treningi</h2><div id="todayWorkouts" class="empty">Nie dodano treningu.</div></div>
+</section>
+<section id="food">
+ <div class="card"><h2>Dodaj produkt</h2>
+  <label>Kod kreskowy (możesz wpisać ręcznie)</label><input id="barcode" inputmode="numeric" placeholder="np. 590...">
+  <div class="actions"><button id="lookup">Szukaj produktu online</button><button class="secondary" id="scan">Skanuj aparatem</button></div>
+  <div id="scanStatus" class="sub" style="margin-top:8px"></div>
+  <label>Nazwa produktu</label><input id="foodName" placeholder="np. jogurt naturalny">
+  <div class="formgrid">
+   <div><label>Kalorie / 100 g</label><input id="fKcal" type="number" min="0"></div>
+   <div><label>Białko / 100 g</label><input id="fProtein" type="number" min="0" step=".1"></div>
+   <div><label>Tłuszcz / 100 g</label><input id="fFat" type="number" min="0" step=".1"></div>
+   <div><label>Cukry / 100 g</label><input id="fSugar" type="number" min="0" step=".1"></div>
+   <div><label>Ile zjedzono (g)</label><input id="fGrams" type="number" min="1" value="100"></div>
+   <div><label>Posiłek</label><select id="mealType"><option>Śniadanie</option><option>Drugie śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąska</option></select></div>
+  </div>
+  <button id="addFood" style="width:100%;margin-top:14px">Dodaj do dzisiejszego jedzenia</button>
+ </div>
+ <div class="card"><h2>Dodane dzisiaj</h2><div id="foodList" class="empty">Brak produktów.</div></div>
+</section>
+<section id="training">
+ <div class="card"><h2>Dodaj trening</h2>
+  <label>Rodzaj treningu</label><select id="workType"><option>Orbitrek</option><option>Bieganie</option><option>Marsz / spacer</option><option>Rower</option><option>Trening siłowy</option><option>Inny</option></select>
+  <div class="formgrid"><div><label>Czas (minuty)</label><input id="workMinutes" type="number" min="1" value="90"></div><div><label>Kalorie całkowite (kcal)</label><input id="workKcal" type="number" min="1" placeholder="np. 700"></div></div>
+  <div class="note" style="margin-top:10px">Przyjmujemy, że podane kalorie to całkowite kalorie treningowe (spoczynkowe + aktywne), tak jak w polu całkowitego spalania treningu. Aplikacja cofnie się od chwili zapisu o podany czas.</div>
+  <button id="addWorkout" style="width:100%;margin-top:14px">Zapisz trening</button>
+ </div>
+ <div class="card"><h2>Historia treningów</h2><div id="workList" class="empty">Brak treningów.</div></div>
+</section>
+<section id="weight">
+ <div class="card"><h2>Zapisz wagę</h2><label>Waga (kg)</label><input id="weightInput" type="number" step=".1" value="89"><button id="addWeight" style="width:100%;margin-top:12px">Zapisz pomiar</button></div>
+ <div class="card"><h2>Historia pomiarów</h2><div id="weightList" class="empty">Brak pomiarów.</div></div>
+</section>
+<section id="settings">
+ <div class="card"><h2>Profil i cele</h2>
+  <div class="formgrid">
+   <div><label>Wzrost (cm)</label><input id="height" type="number" value="186"></div>
+   <div><label>Wiek</label><input id="age" type="number" placeholder="wpisz wiek"></div>
+   <div><label>Płeć używana do wzoru</label><select id="sex"><option value="">Wybierz</option><option value="male">Mężczyzna</option><option value="female">Kobieta</option></select></div>
+   <div><label>Waga (kg)</label><input id="profileWeight" type="number" step=".1" value="89"></div>
+   <div><label>Cel kalorii (kcal)</label><input id="goalKcal" type="number" value="2000"></div>
+   <div><label>Poziom zwykłej aktywności</label><select id="activity"><option value="1.2">Głównie siedzący (1,2)</option><option value="1.35">Lekka codzienna aktywność (1,35)</option><option value="1.5">Umiarkowana aktywność (1,5)</option><option value="1.65">Duża codzienna aktywność (1,65)</option></select></div>
+   <div><label>Cel białka (g)</label><input id="goalProtein" type="number" value="130"></div>
+   <div><label>Cel tłuszczu (g)</label><input id="goalFat" type="number" value="65"></div>
+   <div><label>Cel cukrów (g)</label><input id="goalSugar" type="number" value="50"></div>
+  </div>
+  <button id="saveSettings" style="width:100%;margin-top:14px">Zapisz ustawienia</button>
+  <div class="note" style="margin-top:12px">Zużycie pasywne jest szacunkiem: wzór Mifflina–St Jeora wylicza podstawową przemianę materii, a mnożnik aktywności szacuje zwykły dzień bez treningu. To nie jest pomiar z zegarka. Wpisany trening zastępuje ten szacunek w swoim przedziale czasu.</div>
+ </div>
+ <div class="card"><h2>Kopia zapasowa</h2><div class="sub">Dane są przechowywane lokalnie w tej przeglądarce. Eksportuj kopię regularnie.</div><div class="actions"><button id="export">Eksportuj dane</button><button class="secondary" id="importBtn">Importuj dane</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-tab="home">Dzisiaj</button><button data-tab="food">Jedzenie</button><button data-tab="training">Trening</button><button data-tab="weight">Waga</button><button data-tab="settings">Ustawienia</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const defaults={profile:{height:186,age:null,sex:'',weight:89,goalKcal:2000,activity:1.2,goalProtein:130,goalFat:65,goalSugar:50},foods:[],workouts:[],weights:[{date:today(),kg:89}]};
+let db;try{db=JSON.parse(localStorage.getItem('mojaFormaDB'))||structuredClone(defaults)}catch(e){db=structuredClone(defaults)}
+function save(){localStorage.setItem('mojaFormaDB',JSON.stringify(db));render()}
+function fmt(n){return Math.round(n).toLocaleString('pl-PL')}
+function dayFoods(){return db.foods.filter(x=>x.date===today())}
+function dayWorkouts(){return db.workouts.filter(x=>x.date===today())}
+function bmr(){let p=db.profile; if(!p.age||!p.height||!p.weight||!p.sex)return 0;return 10*p.weight+6.25*p.height-5*p.age+(p.sex==='male'?5:-161)}
+function intervals(){return dayWorkouts().map(w=>({start:w.start,end:w.end,kcal:w.kcal}))}
+function overlapsWorkout(t){return intervals().some(i=>t>=i.start&&t<i.end)}
+function passiveToday(){
+ const p=db.profile, base=bmr()*(Number(p.activity)||1.2), now=new Date(), start=new Date();start.setHours(0,0,0,0);
+ let total=0, elapsed=Math.max(0,Math.min(24,(now-start)/3600000));
+ // Hourly distribution, with workout intervals replacing all passive expenditure for those minutes.
+ for(let m=0;m<Math.floor(elapsed*60);m++){
+  const t=start.getTime()+m*60000;
+  if(!intervals().some(i=>t>=i.start&&t<i.end)) total+=base/1440;
+ }
+ return total;
+}
+function macroTotals(){return dayFoods().reduce((a,x)=>{let f=x.grams/100;a.kcal+=x.kcal*f;a.protein+=x.protein*f;a.fat+=x.fat*f;a.sugar+=x.sugar*f;return a},{kcal:0,protein:0,fat:0,sugar:0})}
+function workoutTotal(){return dayWorkouts().reduce((a,x)=>a+x.kcal,0)}
+function render(){
+ const m=macroTotals(), passive=passiveToday(), training=workoutTotal(), out=passive+training, bal=m.kcal-out, goal=Number(db.profile.goalKcal)||2000;
+ $('inKcal').textContent=fmt(m.kcal)+' kcal';$('inGoal').textContent='Cel: '+fmt(goal)+' kcal';$('inBar').style.width=Math.min(100,m.kcal/goal*100)+'%';
+ $('outKcal').textContent=fmt(out)+' kcal';$('outBar').style.width=Math.min(100,out/Math.max(goal,1)*100)+'%';
+ $('balance').textContent=(bal>0?'+':'')+fmt(bal)+' kcal';$('balance').style.color=bal<=0?'var(--green)':'var(--orange)';$('balanceText').textContent=bal<=0?'Deficyt względem szacowanego zużycia':'Nadwyżka względem szacowanego zużycia';
+ $('weightNow').textContent=(db.weights.at(-1)?.kg??db.profile.weight)+' kg';$('weightDate').textContent=db.weights.at(-1)?.date||'Brak pomiaru';
+ $('passiveKcal').textContent=fmt(passive)+' kcal';$('trainingKcal').textContent=fmt(training)+' kcal';
+ $('passiveBar').style.width=Math.min(100,passive/Math.max(out,1)*100)+'%';$('trainingBar').style.width=Math.min(100,training/Math.max(out,1)*100)+'%';
+ const specs=[['Białko',m.protein,db.profile.goalProtein,'g'],['Tłuszcze',m.fat,db.profile.goalFat,'g'],['Cukry',m.sugar,db.profile.goalSugar,'g']];
+ $('macroBars').innerHTML=specs.map(([n,v,g,u])=>`<div class="macro"><div class="row"><b>${n}</b><span>${v.toFixed(1)} / ${g} ${u}</span></div><div class="bar"><div class="fill" style="width:${Math.min(100,v/Math.max(g,1)*100)}%"></div></div><div class="sub">${Math.round(v/Math.max(g,1)*100)}% dziennego celu</div></div>`).join('');
+ const mealHtml=dayFoods().map((x,i)=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="delFood('${x.id}')">Usuń</button></div><div class="tag">${esc(x.meal)} · ${x.grams} g · ${fmt(x.kcal*x.grams/100)} kcal · B ${((x.protein*x.grams/100).toFixed(1))} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
+ $('todayMeals').innerHTML=mealHtml||'<div class="empty">Nie dodano jeszcze jedzenia.</div>';$('foodList').innerHTML=mealHtml||'<div class="empty">Brak produktów.</div>';
+ const wh=dayWorkouts().map(x=>`<div class="item"><div class="row"><b>${esc(x.type)}</b><button class="danger" onclick="delWorkout('${x.id}')">Usuń</button></div><div class="tag">${new Date(x.start).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}–${new Date(x.end).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} · ${x.minutes} min · ${x.kcal} kcal całkowitych</div></div>`).join('');
+ $('todayWorkouts').innerHTML=wh||'<div class="empty">Nie dodano treningu.</div>';$('workList').innerHTML=[...db.workouts].reverse().map(x=>`<div class="item"><b>${esc(x.type)}</b><div class="tag">${x.date} · ${x.minutes} min · ${x.kcal} kcal</div></div>`).join('')||'<div class="empty">Brak treningów.</div>';
+ $('weightList').innerHTML=[...db.weights].reverse().map(x=>`<div class="item"><b>${x.kg} kg</b><div class="tag">${x.date}</div></div>`).join('')||'<div class="empty">Brak pomiarów.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));});
+$('addFood').onclick=()=>{let name=$('foodName').value.trim(),grams=Number($('fGrams').value);if(!name||!grams||grams<=0){alert('Wpisz nazwę produktu i prawidłową gramaturę.');return}
+ db.foods.push({id:crypto.randomUUID(),date:today(),name,meal:$('mealType').value,grams,kcal:Number($('fKcal').value)||0,protein:Number($('fProtein').value)||0,fat:Number($('fFat').value)||0,sugar:Number($('fSugar').value)||0});save();$('foodName').value='';$('fGrams').value=100;};
+$('addWorkout').onclick=()=>{let minutes=Number($('workMinutes').value),kcal=Number($('workKcal').value);if(!minutes||minutes<1||!kcal||kcal<1){alert('Podaj czas i całkowite kalorie treningu.');return}
+ let end=Date.now(),start=end-minutes*60000;if(new Date(start).toDateString()!==new Date(end).toDateString()){alert('Na razie trening musi mieścić się w dzisiejszym dniu.');return}
+ if(intervals().some(i=>start<i.end&&end>i.start)){alert('Ten czas pokrywa się z innym zapisanym treningiem.');return}
+ db.workouts.push({id:crypto.randomUUID(),date:today(),type:$('workType').value,minutes,kcal,start,end});save();alert('Trening zapisany. W tym przedziale pasywne spalanie zostało zastąpione kaloriami treningu.');};
+$('addWeight').onclick=()=>{let kg=Number($('weightInput').value);if(!kg||kg<30||kg>300){alert('Sprawdź wagę.');return}db.weights.push({date:today(),kg});db.profile.weight=kg;$('profileWeight').value=kg;save()};
+$('saveSettings').onclick=()=>{let p=db.profile;p.height=Number($('height').value);p.age=Number($('age').value);p.sex=$('sex').value;p.weight=Number($('profileWeight').value);p.goalKcal=Number($('goalKcal').value);p.activity=Number($('activity').value);p.goalProtein=Number($('goalProtein').value);p.goalFat=Number($('goalFat').value);p.goalSugar=Number($('goalSugar').value);save();alert('Ustawienia zapisane.')};
+function loadSettings(){let p=db.profile;for(let k of ['height','age','sex','weight','goalKcal','activity','goalProtein','goalFat','goalSugar']){let el=$(k==='weight'?'profileWeight':k);if(el)el.value=p[k]??''}}
+$('lookup').onclick=async()=>{let code=$('barcode').value.trim();if(!code){alert('Wpisz kod kreskowy.');return} $('scanStatus').textContent='Szukam w Open Food Facts…';try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('Nie znaleziono produktu.');let p=j.product,n=p.nutriments||{};$('foodName').value=p.product_name_pl||p.product_name||'Produkt '+code;$('fKcal').value=n['energy-kcal_100g']??(n['energy-kj_100g']?Math.round(n['energy-kj_100g']/4.184):'');$('fProtein').value=n.proteins_100g??'';$('fFat').value=n.fat_100g??'';$('fSugar').value=n.sugars_100g??'';$('scanStatus').textContent='Produkt znaleziony. Sprawdź etykietę i potwierdź dane przed dodaniem.'}catch(e){$('scanStatus').textContent=e.message+' Możesz wpisać dane ręcznie.'}};
+$('scan').onclick=async()=>{if(!('BarcodeDetector'in window)){ $('scanStatus').textContent='Ta przeglądarka nie obsługuje skanera wbudowanego. Wpisz kod ręcznie albo użyj wyszukiwania.';return}try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});let video=document.createElement('video');video.srcObject=stream;video.setAttribute('playsinline','');await video.play();let wrap=document.createElement('div');wrap.style='position:fixed;inset:0;background:#000e;z-index:20;display:grid;place-items:center;padding:20px';let close=document.createElement('button');close.textContent='Zamknij skaner';let msg=document.createElement('p');msg.textContent='Skieruj aparat na kod kreskowy';let box=document.createElement('div');box.style='width:min(90vw,500px);background:#152238;padding:15px;border-radius:15px;text-align:center';box.append(video,msg,close);wrap.append(box);document.body.append(wrap);let detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});let active=true;close.onclick=()=>{active=false;stream.getTracks().forEach(t=>t.stop());wrap.remove()};async function tick(){if(!active)return;try{let codes=await detector.detect(video);if(codes.length){$('barcode').value=codes[0].rawValue;close.click();$('lookup').click();return}}catch(e){}requestAnimationFrame(tick)}tick()}catch(e){$('scanStatus').textContent='Nie udało się uruchomić aparatu. Sprawdź uprawnienia.'}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moja-forma-kopia-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.profile||!Array.isArray(x.foods)||!Array.isArray(x.workouts))throw Error();db=x;save();loadSettings();alert('Dane zaimportowane.')}catch(e){alert('Nieprawidłowy plik kopii zapasowej.')}};
+loadSettings();render();setInterval(render,60000);
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
