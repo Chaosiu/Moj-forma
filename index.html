@@ -57,6 +57,23 @@ button{transition:transform .12s ease,filter .12s ease;box-shadow:0 3px 10px rgb
 .choice{border:1px solid rgba(124,159,194,.13);background:linear-gradient(110deg,#263d59,#20354f);border-radius:14px;padding:13px 14px}.choice small{line-height:1.4}.choice.vegan-choice{background:linear-gradient(110deg,rgba(26,91,67,.94),rgba(24,70,58,.94));border:1px solid rgba(81,218,153,.48);color:#eafff3}.choice.vegan-choice small{color:#b6edcf}.vegan-pill{display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:3px 7px;border-radius:99px;background:#1f805a;color:#e5fff1;font-size:10px;font-weight:800;vertical-align:middle;letter-spacing:.02em}
 .note{border:1px solid rgba(114,157,190,.12)}.kicker{color:#91d9bc}.bar{background:#263b52}.food-card>h2:before{content:'✦';color:#62dba9;margin-right:8px}.app-header:after{content:'';position:absolute;right:32px;bottom:-48px;width:120px;height:120px;border-radius:50%;background:rgba(87,208,157,.08);filter:blur(2px)}
 
+
+/* Moja Forma – pełna oprawa graficzna z ilustracyjnym tłem */
+html{background:#07131d}
+body{position:relative;isolation:isolate;min-height:100vh;background:#07131d!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(4,13,22,.48),rgba(4,13,22,.72) 48%,rgba(4,13,22,.86)),url('./background.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0)}
+.app-header{background-image:linear-gradient(105deg,rgba(7,25,37,.88),rgba(8,38,43,.70)),url('./background.jpg');background-size:cover;background-position:center 24%;box-shadow:0 12px 32px rgba(0,0,0,.24)}
+.card{background:linear-gradient(145deg,rgba(20,39,55,.91),rgba(11,28,42,.91));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(111,194,174,.22);box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035)}
+.food-card{background:linear-gradient(145deg,rgba(18,42,57,.94),rgba(12,30,44,.94))}
+nav{background:rgba(7,19,31,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top-color:rgba(100,185,165,.24);box-shadow:0 -8px 28px rgba(0,0,0,.20)}
+nav button.active{background:linear-gradient(135deg,rgba(43,117,91,.82),rgba(31,83,83,.88));box-shadow:inset 0 0 0 1px rgba(108,225,174,.20),0 4px 14px rgba(0,0,0,.16)}
+input,select{background:rgba(7,19,32,.88);border-color:rgba(116,157,179,.38)}
+.note{background:rgba(25,49,65,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button:not(.secondary):not(.danger){background-image:linear-gradient(135deg,#268d78,#2471a2)}
+button.secondary{background:rgba(39,62,79,.94)}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .18s ease,border-color .18s ease}.card:active{transform:translateY(1px)}}
+@media(max-width:600px){body:before{background-position:center top;background-size:auto 100vh}.app-header{background-position:54% 20%}}
+
 </style>
 </head>
 <body>

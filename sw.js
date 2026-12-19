@@ -1,5 +1,5 @@
-const CACHE = 'moja-forma-v15-vegan-inline-list';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
+const CACHE = 'moja-forma-v17-full-food-db';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
