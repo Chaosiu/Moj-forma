@@ -6771,8 +6771,8 @@
     "protein": 0.5,
     "fat": 0.2,
     "sugar": 5.0,
-    "vegan": true,
-    "note": "Produkt roślinny; wartości orientacyjne. Podane na 100 g lub 100 ml."
+    "vegan": false,
+    "note": "Zawiera mleko krowie; nie jest wegańskie. Wartości orientacyjne na 100 ml."
   },
   {
     "name": "Latte na mleku 2%",
@@ -6783,8 +6783,8 @@
     "protein": 0.5,
     "fat": 0.2,
     "sugar": 5.5,
-    "vegan": true,
-    "note": "Produkt roślinny; wartości orientacyjne. Podane na 100 g lub 100 ml."
+    "vegan": false,
+    "note": "Zawiera mleko krowie; nie jest wegańskie. Wartości orientacyjne na 100 ml."
   },
   {
     "name": "Latte na napoju sojowym",
@@ -7673,5 +7673,125 @@
     "sugar": 3.9,
     "vegan": false,
     "note": "Wartości orientacyjne; zależą od receptury, producenta i sposobu przygotowania. Podane na 100 g lub 100 ml."
+  },
+  {
+    "name": "Jajecznica bez dodatków",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 148,
+    "protein": 10.0,
+    "fat": 11.0,
+    "sugar": 1.0,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica ze szczypiorkiem",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 150,
+    "protein": 9.8,
+    "fat": 11.2,
+    "sugar": 1.1,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z cebulą",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 142,
+    "protein": 8.8,
+    "fat": 10.5,
+    "sugar": 2.4,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z pomidorami",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 112,
+    "protein": 7.2,
+    "fat": 7.8,
+    "sugar": 2.5,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z pieczarkami",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 119,
+    "protein": 8.0,
+    "fat": 8.2,
+    "sugar": 1.8,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z szynką",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 156,
+    "protein": 11.5,
+    "fat": 10.5,
+    "sugar": 1.2,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z boczkiem",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 205,
+    "protein": 12.0,
+    "fat": 16.0,
+    "sugar": 0.8,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z serem",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 190,
+    "protein": 12.0,
+    "fat": 14.0,
+    "sugar": 1.0,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica na oliwie",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 165,
+    "protein": 9.5,
+    "fat": 13.0,
+    "sugar": 1.0,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
+  },
+  {
+    "name": "Jajecznica z cebulą i pomidorami",
+    "category": "Śniadania i płatki",
+    "unit": "g",
+    "kind": "solid",
+    "kcal": 108,
+    "protein": 6.8,
+    "fat": 7.2,
+    "sugar": 2.8,
+    "vegan": false,
+    "note": "Wartości orientacyjne na 100 g; zależą od proporcji jajek i dodatków oraz sposobu przygotowania."
   }
 ]

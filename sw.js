@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v21-open-food-facts';
+const CACHE = 'moja-forma-v21-recipes';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
