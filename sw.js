@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v12-vegan-100';
+const CACHE = 'moja-forma-v14-vegan-list';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
