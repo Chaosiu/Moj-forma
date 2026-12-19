@@ -104,7 +104,7 @@ button.secondary{background:rgba(39,62,79,.94)}
   <div class="row"><span>Życie (szacowane)</span><b id="passiveKcal">0 kcal</b></div>
   <div class="row"><span>Treningi (całkowite kcal)</span><b id="trainingKcal">0 kcal</b></div>
   <div class="bar stacked" style="height:18px;margin-top:12px"><div class="segment life" id="detailPassiveSegment" style="width:0"></div><div class="segment exercise" id="detailTrainingSegment" style="width:0"></div></div>
-  <div class="legend"><span><i class="dot life"></i>Życie</span><span><i class="dot exercise"></i>Trening</span></div>
+  <div class="legend"><span><i class="dot life"></i>Życie</span><span><i class="dot exercise"></i>Trening</span></div><div class="sub">Skala paska: 0–5 000 kcal</div>
   <div class="divider" style="height:1px;background:var(--border);margin:18px 0"></div>
   <h3 style="font-size:15px;margin:4px 0 10px">Dostarczenie energii</h3>
   <div class="row"><span>Jedzenie i napoje dzisiaj</span><b id="intakeKcal">0 kcal</b></div>
@@ -210,9 +210,9 @@ function expectedDailyOut(){
 }
 function render(){
  const m=macroTotals(),passive=passiveToday(),training=workoutTotal(),out=passive+training,expected=expectedDailyOut(),bal=m.kcal-out,goal=Number(db.profile.goalKcal)||2000;
- const progress=Math.min(100,out/expected*100),passivePct=Math.min(100,passive/expected*100),trainingPct=Math.min(100,training/expected*100);
- $('intakeKcal').textContent=fmt(m.kcal)+' kcal';$('intakeGoal').textContent='Cel: '+fmt(goal)+' kcal';$('intakeSegment').style.width=Math.min(100,m.kcal/Math.max(goal,1)*100)+'%';const fluids=totalFluidsMl(),fluidGoal=Number(db.profile.goalWaterMl)||2500;$('fluidTotal').textContent=fmt(fluids)+' / '+fmt(fluidGoal)+' ml';$('fluidProgress').style.width=Math.min(100,fluids/Math.max(1,fluidGoal)*100)+'%';$('waterToday').textContent='Czysta woda: '+fmt(pureWaterMl())+' ml · wszystkie płyny: '+fmt(fluids)+' ml';
- $('outKcal').textContent=fmt(out)+' kcal';$('outPassiveSegment').style.width=passivePct+'%';$('outTrainingSegment').style.width=trainingPct+'%';$('detailPassiveSegment').style.width=passivePct+'%';$('detailTrainingSegment').style.width=trainingPct+'%';$('outProgress').textContent='Postęp dziennego zużycia: '+Math.round(progress)+'% · plan na dziś: '+fmt(expected)+' kcal';
+ const progress=Math.min(100,out/5000*100),totalOutPct=Math.min(100,out/5000*100),passivePct=out>0?totalOutPct*passive/out:0,trainingPct=out>0?totalOutPct*training/out:0;
+ $('intakeKcal').textContent=fmt(m.kcal)+' kcal';$('intakeGoal').textContent='Cel dzienny: '+fmt(goal)+' kcal · skala paska: 0–5 000 kcal';$('intakeSegment').style.width=Math.min(100,m.kcal/5000*100)+'%';const fluids=totalFluidsMl(),fluidGoal=Number(db.profile.goalWaterMl)||2500;$('fluidTotal').textContent=fmt(fluids)+' / '+fmt(fluidGoal)+' ml';$('fluidProgress').style.width=Math.min(100,fluids/Math.max(1,fluidGoal)*100)+'%';$('waterToday').textContent='Czysta woda: '+fmt(pureWaterMl())+' ml · wszystkie płyny: '+fmt(fluids)+' ml';
+ $('outKcal').textContent=fmt(out)+' kcal';$('outPassiveSegment').style.width=passivePct+'%';$('outTrainingSegment').style.width=trainingPct+'%';$('detailPassiveSegment').style.width=passivePct+'%';$('detailTrainingSegment').style.width=trainingPct+'%';$('outProgress').textContent='Postęp dziennego zużycia: '+Math.round(progress)+'% · skala: 0–5 000 kcal';
  $('balance').textContent=(bal>0?'+':'')+fmt(bal)+' kcal';$('balance').style.color=bal<=0?'var(--green)':'var(--orange)';$('balanceText').textContent=bal<=0?'Deficyt względem szacowanego zużycia':'Nadwyżka względem szacowanego zużycia';
  $('passiveKcal').textContent=fmt(passive)+' kcal';$('trainingKcal').textContent=fmt(training)+' kcal';
  const specs=[['Białko',m.protein,db.profile.goalProtein,'g'],['Tłuszcze',m.fat,db.profile.goalFat,'g'],['Cukry',m.sugar,db.profile.goalSugar,'g']];

@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v20-inline-suggestions';
+const CACHE = 'moja-forma-v21-energy-scale-5000';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
