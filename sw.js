@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v17-full-food-db';
+const CACHE = 'moja-forma-v18-scroll-suggestions';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {

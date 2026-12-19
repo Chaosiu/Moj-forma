@@ -74,6 +74,17 @@ button.secondary{background:rgba(39,62,79,.94)}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .18s ease,border-color .18s ease}.card:active{transform:translateY(1px)}}
 @media(max-width:600px){body:before{background-position:center top;background-size:auto 100vh}.app-header{background-position:54% 20%}}
 
+
+/* Lista podpowiedzi przewija się we własnym panelu; reszta aplikacji pozostaje nieruchoma. */
+#searchResults{max-height:min(72vh,620px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;position:relative;scrollbar-width:thin;scrollbar-color:rgba(105,190,178,.65) rgba(9,19,33,.25)}
+#searchResults::-webkit-scrollbar{width:7px}
+#searchResults::-webkit-scrollbar-track{background:rgba(9,19,33,.25);border-radius:8px}
+#searchResults::-webkit-scrollbar-thumb{background:rgba(105,190,178,.65);border-radius:8px}
+#searchResults> b{position:sticky;top:-11px;z-index:2;display:block;padding:4px 0 7px;background:linear-gradient(180deg,#1b3045 82%,rgba(27,48,69,0));}
+#searchResults .choice{min-height:54px;margin-top:5px;padding:9px 12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#searchResults .choice small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.25;margin-top:3px}
+#searchResults .vegan-pill{font-size:9px;margin-left:5px}
+@media(max-width:420px){#searchResults{max-height:min(72vh,620px)}#searchResults .choice{min-height:52px;padding:8px 10px;font-size:13px}}
 </style>
 </head>
 <body>
