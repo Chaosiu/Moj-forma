@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v24-recipes-restored-touch';
+const CACHE = 'moja-forma-v25-keyboard-glass-grammar';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {

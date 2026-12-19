@@ -64,8 +64,8 @@ html{background:#07131d}
 body{position:relative;isolation:isolate;min-height:100vh;background:#07131d!important}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(4,13,22,.48),rgba(4,13,22,.72) 48%,rgba(4,13,22,.86)),url('./background.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0)}
 .app-header{background-image:linear-gradient(105deg,rgba(7,25,37,.88),rgba(8,38,43,.70)),url('./background.jpg');background-size:cover;background-position:center 24%;box-shadow:0 12px 32px rgba(0,0,0,.24)}
-.card{background:linear-gradient(145deg,rgba(20,39,55,.30),rgba(11,28,42,.25));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(111,194,174,.27);box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045)}
-.food-card{background:linear-gradient(145deg,rgba(18,42,57,.36),rgba(12,30,44,.30))}
+.card{background:linear-gradient(145deg,rgba(20,39,55,.18),rgba(11,28,42,.12));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-color:rgba(111,194,174,.27);box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045)}
+.food-card{background:linear-gradient(145deg,rgba(18,42,57,.24),rgba(12,30,44,.17))}
 /* Wyraziste etykiety kategorii posilkow na ekranie Dzisiaj */
 .meal-category{display:inline-flex;align-items:center;width:max-content;padding:4px 10px;margin:0 0 7px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.01em;color:#fff;border:1px solid rgba(255,255,255,.20);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .meal-cat-breakfast{background:rgba(181,112,35,.95);color:#fff4df}
@@ -102,8 +102,12 @@ button.secondary{background:rgba(39,62,79,.94)}
 #searchResults .choice small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.25;margin-top:3px}
 #searchResults .vegan-pill{font-size:9px;margin-left:5px}
 @media(max-width:420px){#searchResults{max-height:min(72vh,620px)}#searchResults .choice{min-height:52px;padding:8px 10px;font-size:13px}}
-.recipe-overlay{position:fixed;inset:0;z-index:1000;background:rgba(3,10,18,.88);backdrop-filter:blur(12px);display:none;overflow-y:auto;padding:18px 12px 30px}
-.recipe-overlay.open{display:block}.recipe-panel{max-width:620px;margin:12px auto;background:linear-gradient(145deg,rgba(20,43,58,.99),rgba(9,27,41,.99));border:1px solid rgba(111,194,174,.34);border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+/* Podpowiedzi pozostaja widoczne nad klawiatura ekranowa. */
+.product-search-wrap #searchResults.suggestions-above{top:auto;bottom:calc(100% + 6px)}
+@media(max-width:600px){.product-search-wrap #searchResults{max-height:var(--suggestions-max-height,42vh)}}
+
+.recipe-overlay{position:fixed;inset:0;z-index:1000;background:rgba(3,10,18,.48);backdrop-filter:blur(7px);display:none;overflow-y:auto;padding:18px 12px 30px}
+.recipe-overlay.open{display:block}.recipe-panel{max-width:620px;margin:12px auto;background:linear-gradient(145deg,rgba(20,43,58,.58),rgba(9,27,41,.48));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(111,194,174,.34);border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .recipe-panel h2{font-size:23px;margin:4px 0 8px}.recipe-kicker{color:#8edbbd;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.recipe-nutrition{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.recipe-stat{background:rgba(7,19,32,.72);border:1px solid rgba(116,157,179,.22);border-radius:12px;padding:10px 6px;text-align:center}.recipe-stat b{display:block;font-size:17px}.recipe-stat span{font-size:10px;color:#aab9c9}.recipe-ingredients{display:grid;gap:7px}.recipe-ingredient{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;background:rgba(255,255,255,.045);border-radius:9px}.recipe-steps{padding-left:22px;line-height:1.55}.recipe-steps li{padding:3px 0}.recipe-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.recipe-overlay input,.recipe-overlay select{margin-top:5px}.recipe-muted{color:#aab9c9;font-size:12px;line-height:1.45}@media(max-width:420px){.recipe-nutrition{grid-template-columns:repeat(2,1fr)}.recipe-panel{padding:15px}}
 
 
@@ -296,6 +300,20 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWater=id=>{db.water=db.water.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));});
 $('addFood').onclick=()=>{let name=$('searchName').value.trim(),qty=Number($('fGrams').value),unit=portionUnit;if(!name||!qty||qty<=0){alert('Wybierz produkt i podaj prawidłową ilość.');return}if(!nutritionAvailable){alert('Brak wartości odżywczych. Wyszukaj produkt po EAN lub wpisz wartości ręcznie — nie dodam produktu z zerowymi danymi.');return}let grams=qty,per100=100/Math.max(grams,.01);db.foods.push({id:crypto.randomUUID(),date:today(),name,meal:$('mealType').value,grams,unit,kind:inferKind(name),kcal:(Number($('fKcal').value)||0)*per100,protein:(Number($('fProtein').value)||0)*per100,fat:(Number($('fFat').value)||0)*per100,sugar:(Number($('fSugar').value)||0)*per100});save();resetFoodForm();};
+function positionSearchSuggestions(){
+ const input=$('searchName'), results=$('searchResults'), wrap=input?.closest('.product-search-wrap');
+ if(!input||!results||!wrap||results.style.display==='none')return;
+ const vv=window.visualViewport, height=vv?vv.height:window.innerHeight, rect=input.getBoundingClientRect();
+ const below=Math.max(0,height-rect.bottom-18), above=Math.max(0,rect.top-18);
+ const placeAbove=below<170 && above>below;
+ results.classList.toggle('suggestions-above',placeAbove);
+ const available=Math.max(105,Math.min(420,(placeAbove?above:below)-10));
+ results.style.setProperty('--suggestions-max-height',available+'px');
+ results.style.maxHeight=available+'px';
+}
+$('searchName').addEventListener('focus',()=>{setTimeout(()=>{ $('searchName').scrollIntoView({block:'center',behavior:'smooth'});positionSearchSuggestions();},180)});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',positionSearchSuggestions);window.visualViewport.addEventListener('scroll',positionSearchSuggestions)}
+window.addEventListener('resize',positionSearchSuggestions);
 $('searchName').addEventListener('input',()=>{let current=$('searchName').value.trim();let codeOnly=current.replace(/[\s-]/g,'');if(/^\d{8,14}$/.test(codeOnly)){$('searchResults').style.display='none';$('barcode').value=codeOnly;$('scanStatus').textContent='Wykryto kod EAN. Automatycznie szukam produktu…';clearTimeout(eanLookupTimer);eanLookupTimer=setTimeout(()=>{$('lookup').click()},500);}else{clearTimeout(eanLookupTimer);}if(loadedProductName && current!==loadedProductName){nutritionAvailable=false;sugarTeaspoons=0;baseNutrition={kcal:0,protein:0,fat:0,sugar:0};refreshNutritionDisplay();loadedProductName='';portionUnit=inferKind(current)==='drink'?'ml':'g';portionSize=portionUnit==='ml'?(/zupa|krem|ros[oó][lł]|barszcz|bulion/i.test(current)?300:250):100;portionName=portionUnit==='ml'?'porcja ('+portionSize+' ml)':'porcja (100 g)';$('fGrams').value=portionSize;}let k=inferKind(current);if(!loadedProductName&&current){portionUnit=k==='drink'?'ml':'g';portionSize=portionUnit==='ml'?(/zupa|krem|ros[oó][lł]|barszcz|bulion/i.test(current)?300:250):100;portionName=portionUnit==='ml'?'porcja ('+portionSize+' ml)':'porcja (100 g)';$('fGrams').value=portionSize;}$('foodUnit').value=k==='drink'?'ml':'g';if(current.length && !/^\d{8,14}$/.test(codeOnly))renderLiveSuggestions(current);else if(!current){$('searchResults').style.display='none';}updateFoodExtras();});
 $('qtyMinus').onclick=()=>{$('fGrams').value=Math.max(5,(Number($('fGrams').value)||5)-5);refreshNutritionDisplay();};$('qtyPlus').onclick=()=>{$('fGrams').value=(Number($('fGrams').value)||0)+5;refreshNutritionDisplay();};$('fGrams').addEventListener('input',refreshNutritionDisplay);['fKcal','fProtein','fFat','fSugar'].forEach(id=>$(id).addEventListener('input',captureManualNutrition));
 $('clearFoodForm').onclick=resetFoodForm;
@@ -399,11 +417,21 @@ function refreshRecipeSummary(){
  $('recipeServingsSummary').textContent='Cały przepis: około '+Math.round(scaled.weight)+' g · '+Math.round(scaled.kcal)+' kcal · '+servings+' porcje po około '+Math.round(scaled.weight/servings)+' g. Wartości odżywcze poniżej podano na 100 g.';
  $('recipeIngredients').innerHTML=activeRecipeRecipe.ingredients.map(i=>`<div class="recipe-ingredient"><span>${esc(i[0])}</span><b>${Number((i[1]*scale).toFixed(1)).toLocaleString('pl-PL')} g</b></div>`).join('');
 }
+function ingredientAccusative(value){
+ const raw=String(value||'').trim(), n=normalizeText(raw);
+ const forms=[
+  [/^dynia(?=\s|$)/,'dynię'],[/^smietanka(?=\s|$)/,'śmietankę'],[/^smietana(?=\s|$)/,'śmietanę'],
+  [/^cebula(?=\s|$)/,'cebulę'],[/^papryka(?=\s|$)/,'paprykę'],[/^cukinia(?=\s|$)/,'cukinię'],[/^kapusta(?=\s|$)/,'kapustę'],[/^sa(l|ł)ata(?=\s|$)/,'sałatę'],[/^marchewka(?=\s|$)/,'marchewkę'],[/^m(a|ą)ka(?=\s|$)/,'mąkę'],[/^pietruszka(?=\s|$)/,'pietruszkę'],[/^fasolka(?=\s|$)/,'fasolkę'],[/^oliwa(?=\s|$)/,'oliwę'],[/^passata(?=\s|$)/,'passatę'],[/^musztarda(?=\s|$)/,'musztardę'],[/^śmietanka(?=\s|$)/,'śmietankę'],
+  [/^pomidor(?=\s|$)/,'pomidora'],[/^og(o|ó)rek(?=\s|$)/,'ogórka'],[/^bak(l|ł)a(z|ż)an(?=\s|$)/,'bakłażana'],[/^kurczak(?=\s|$)/,'kurczaka'],[/^indyk(?=\s|$)/,'indyka'],[/^banan(?=\s|$)/,'banana'],[/^jab(l|ł)ko(?=\s|$)/,'jabłko'],[/^czosnek(?=\s|$)/,'czosnek'],[/^ser feta(?=\s|$)/,'ser feta'],[/^tofu(?=\s|$)/,'tofu']
+ ];
+ for(const [re,form] of forms){if(re.test(n)){const match=raw.match(/^\S+/);return form+raw.slice(match?match[0].length:0)}}
+ return raw.toLowerCase();
+}
 function makeIngredientSpecificSteps(recipe){
- const names=recipe.ingredients.map(i=>String(i[0])), norm=x=>normalizeText(x);
+ const names=recipe.ingredients.map(i=>String(i[0])), norm=x=>normalizeText(x), acc=x=>ingredientAccusative(x);
  const has=(re)=>names.filter(n=>re.test(norm(n)));
  const veg=has(/cebula|czosnek|marchew|ziemniak|papryk|cukini|pomidor|ogorek|kapust|brokul|kalafior|pieczark|por |seler|pietruszk|burak|dynia|baklazan|szpinak|salat|rzodkiew|fasolk|groszek|kukurydz|warzyw|jab[lł]ko|grusz|banan|truskawk|malin|borowk|cytryn/);
- const meat=has(/kurczak|drobi|indyk|wieprz|wolow|mieso|szynk|boczek|kielbas|wedlin|schab|poledwic/);
+ const meat=has(/kurczak|drobi|indyk|wieprz|wolow|mieso|szynk|boczek|kielbas|wedlin|schab|poledwic/).filter(n=>!/bulion/i.test(n));
  const fish=has(/ryb|losos|[lł]osos|dorsz|mintaj|tunczyk|makrel|sledz|krewetk/);
  const tofu=has(/tofu|tempeh|kotlet roslinny|straczk/);
  const eggs=has(/jaj|[jł]aj/);
@@ -413,16 +441,16 @@ function makeIngredientSpecificSteps(recipe){
  const sauces=has(/passata|przecier|koncentrat|ketchup|majonez|musztarda|sos|bulion|mleczko kokosowe/);
  const other=names.filter(n=>!new Set([...veg,...meat,...fish,...tofu,...eggs,...starch,...dairy,...fats,...sauces]).has(n));
  let steps=[];
- if(veg.length)steps.push(veg.map(n=>{let x=norm(n);if(/czosnek/.test(x))return `Obierz ${n.toLowerCase()} i drobno posiekaj`;if(/marchew|ziemniak|pietruszk|seler|burak/.test(x))return `Obierz ${n.toLowerCase()}, umyj i pokrój na kawałki`;if(/cebula/.test(x))return `Obierz ${n.toLowerCase()} i pokrój w kostkę`;if(/papryk/.test(x))return `Umyj ${n.toLowerCase()}, usuń gniazdo nasienne i pokrój w paski`;if(/pomidor|ogorek|cukini|baklazan/.test(x))return `Umyj ${n.toLowerCase()} i pokrój na kawałki`;if(/kapust|salat|szpinak/.test(x))return `Umyj ${n.toLowerCase()} i poszatkuj lub porwij na mniejsze kawałki`;return `Umyj ${n.toLowerCase()} i przygotuj do dalszej obróbki`}).join('; ')+'.');
- if(meat.length)steps.push(meat.map(n=>`Oczyść ${n.toLowerCase()}, pokrój na porcje i dokładnie dopraw`).join('; ')+'. Następnie usmaż lub upiecz do pełnej gotowości.');
- if(fish.length)steps.push(fish.map(n=>`Osusz ${n.toLowerCase()}, sprawdź czy nie ma ości i podziel na porcje`).join('; ')+'. Dopraw i upiecz albo usmaż do momentu, gdy mięso ryby będzie łatwo się rozdzielać.');
- if(tofu.length)steps.push(tofu.map(n=>`Osusz ${n.toLowerCase()} i pokrój w kostkę`).join('; ')+'. Zrumień na patelni lub upiecz.');
- if(eggs.length)steps.push(eggs.map(n=>/gotowan/.test(norm(n))?`Ugotuj ${n.toLowerCase()} na twardo i obierz`:`Rozbij ${n.toLowerCase()} do miski i roztrzep`).join('; ')+'.');
- if(starch.length)steps.push(starch.map(n=>{let x=norm(n);if(/ziemniak/.test(x))return `Obierz ${n.toLowerCase()}, umyj i pokrój`;if(/ryz|kasz|makaron|klus|kopytk|pierog/.test(x))return `Ugotuj ${n.toLowerCase()} w osolonej wodzie zgodnie z czasem podanym na opakowaniu`;if(/maka|platki/.test(x))return `Odmierz ${n.toLowerCase()} i przygotuj do połączenia z pozostałymi składnikami`;return `Pokrój lub przygotuj ${n.toLowerCase()} do podania`}).join('; ')+'.');
- if(dairy.length)steps.push(dairy.map(n=>`Odmierz ${n.toLowerCase()}`).join('; ')+'. Dodaj je do masy lub sosu i dokładnie wymieszaj.');
- if(sauces.length)steps.push(sauces.map(n=>`Odmierz ${n.toLowerCase()}`).join('; ')+'. Połącz składniki sosu w misce albo dodaj je do garnka z pozostałymi składnikami.');
- if(fats.length)steps.push(fats.map(n=>`Odmierz ${n.toLowerCase()}`).join('; ')+'. Użyj do smażenia lub dodaj zgodnie z etapem przygotowania dania.');
- if(other.length)steps.push(other.map(n=>`Odmierz ${n.toLowerCase()}`).join('; ')+'. Dodaj w odpowiednim etapie przygotowania.');
+ if(veg.length)steps.push(veg.map(n=>{let x=norm(n);if(/czosnek/.test(x))return `Obierz ${acc(n)} i drobno posiekaj`;if(/marchew|ziemniak|pietruszk|seler|burak/.test(x))return `Obierz ${acc(n)}, umyj i pokrój na kawałki`;if(/cebula/.test(x))return `Obierz ${acc(n)} i pokrój w kostkę`;if(/papryk/.test(x))return `Umyj ${acc(n)}, usuń gniazdo nasienne i pokrój w paski`;if(/pomidor|ogorek|cukini|baklazan/.test(x))return `Umyj ${acc(n)} i pokrój na kawałki`;if(/kapust|salat|szpinak/.test(x))return `Umyj ${acc(n)} i poszatkuj lub porwij na mniejsze kawałki`;return `Umyj ${acc(n)} i przygotuj do dalszej obróbki`}).join('; ')+'.');
+ if(meat.length)steps.push(meat.map(n=>`Oczyść ${acc(n)}, pokrój na porcje i dokładnie dopraw`).join('; ')+'. Następnie usmaż lub upiecz do pełnej gotowości.');
+ if(fish.length)steps.push(fish.map(n=>`Osusz ${acc(n)}, sprawdź czy nie ma ości i podziel na porcje`).join('; ')+'. Dopraw i upiecz albo usmaż do momentu, gdy mięso ryby będzie łatwo się rozdzielać.');
+ if(tofu.length)steps.push(tofu.map(n=>`Osusz ${acc(n)} i pokrój w kostkę`).join('; ')+'. Zrumień na patelni lub upiecz.');
+ if(eggs.length)steps.push(eggs.map(n=>/gotowan/.test(norm(n))?`Ugotuj ${acc(n)} na twardo i obierz`:`Rozbij ${acc(n)} do miski i roztrzep`).join('; ')+'.');
+ if(starch.length)steps.push(starch.map(n=>{let x=norm(n);if(/ziemniak/.test(x))return `Obierz ${acc(n)}, umyj i pokrój`;if(/ryz|kasz|makaron|klus|kopytk|pierog/.test(x))return `Ugotuj ${acc(n)} w osolonej wodzie zgodnie z czasem podanym na opakowaniu`;if(/maka|platki/.test(x))return `Odmierz ${acc(n)} i przygotuj do połączenia z pozostałymi składnikami`;return `Pokrój lub przygotuj ${acc(n)} do podania`}).join('; ')+'.');
+ if(dairy.length)steps.push(dairy.map(n=>`Odmierz ${acc(n)}`).join('; ')+'. Dodaj je do masy lub sosu i dokładnie wymieszaj.');
+ if(sauces.length)steps.push(sauces.map(n=>`Odmierz ${acc(n)}`).join('; ')+'. Połącz składniki sosu w misce albo dodaj je do garnka z pozostałymi składnikami.');
+ if(fats.length)steps.push(fats.map(n=>`Odmierz ${acc(n)}`).join('; ')+'. Użyj do smażenia lub dodaj zgodnie z etapem przygotowania dania.');
+ if(other.length)steps.push(other.map(n=>`Odmierz ${acc(n)}`).join('; ')+'. Dodaj w odpowiednim etapie przygotowania.');
  if(steps.length===0)steps.push('Przygotuj wszystkie wymienione składniki zgodnie z ich postacią i połącz je w naczyniu.');
  if(steps.length>1)steps.push('Połącz przygotowane składniki wymienione w przepisie. Wymieszaj lub ułóż zgodnie z charakterem dania i podawaj po zakończeniu obróbki.');
  return steps;
@@ -452,7 +480,7 @@ function renderLiveSuggestions(q){
  fav.forEach(f=>{let k='f'+f.name;if(!seen.has(k)){seen.add(k);all.push({type:'fav',value:f,label:'★ '+f.name,sub:'Ulubiony produkt'})}});
  quick.forEach(it=>{let k='q'+it[0];if(!seen.has(k)){seen.add(k);all.push({type:'quick',value:it,label:it[0],sub:'Wartości dla konkretnej porcji'})}});
  meals.forEach(it=>{let k='m'+it.name;if(!seen.has(k)){seen.add(k);all.push({type:'meal',value:it,label:it.name,sub:it.vegan?'🌿 WARIANT WEGAŃSKI · gotowe danie · wartości dla porcji':'Gotowe danie · wartości dla porcji',vegan:!!it.vegan})}});
- const paint=(loading=false)=>{if(token!==liveSearchToken)return;if(!all.length&&!loading){$('searchResults').style.display='none';return}$('searchResults').style.display='block';$('searchResults').innerHTML=(all.length?'<b>Podpowiedzi:</b>':'')+all.slice(0,30).map((x,i)=>`<button type="button" class="choice ${x.vegan?'vegan-choice':''}" data-live="${i}">${x.vegan?'🌿 ':''}${esc(x.label)}${x.vegan?'<span class="vegan-pill">WEGAŃSKIE</span>':''}<small>${esc(x.sub)}</small></button>`).join('')+(loading?'<div class="sub" style="padding:8px">Szukam również w bazie produktów…</div>':'');$('searchResults').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{let x=all[Number(b.dataset.live)];if(x.type==='quick')chooseQuick(x.value);else if(x.type==='meal')chooseMeal(x.value);else if(x.type==='off'){fillProduct(x.value);$('searchResults').style.display='none'}else{let f=x.value;resetFoodForm();$('searchName').value=f.name;portionUnit=f.unit||'g';$('foodUnit').value=portionUnit;portionSize=f.portionSize||(portionUnit==='ml'?250:100);portionName=f.portionName||'1 porcja';$('fGrams').value=portionSize;let favFactor=f.nutritionBasis==='100'?1:100/(f.portionSize||100);setBaseNutrition((f.kcal??0)*favFactor,(f.protein??0)*favFactor,(f.fat??0)*favFactor,(f.sugar??0)*favFactor);nutritionAvailable=true;loadedProductName=f.name;$('searchResults').style.display='none';updateFoodExtras()}})};
+ const paint=(loading=false)=>{if(token!==liveSearchToken)return;if(!all.length&&!loading){$('searchResults').style.display='none';return}$('searchResults').style.display='block';$('searchResults').innerHTML=(all.length?'<b>Podpowiedzi:</b>':'')+all.slice(0,30).map((x,i)=>`<button type="button" class="choice ${x.vegan?'vegan-choice':''}" data-live="${i}">${x.vegan?'🌿 ':''}${esc(x.label)}${x.vegan?'<span class="vegan-pill">WEGAŃSKIE</span>':''}<small>${esc(x.sub)}</small></button>`).join('')+(loading?'<div class="sub" style="padding:8px">Szukam również w bazie produktów…</div>':'');positionSearchSuggestions();$('searchResults').querySelectorAll('[data-live]').forEach(b=>b.onclick=()=>{let x=all[Number(b.dataset.live)];if(x.type==='quick')chooseQuick(x.value);else if(x.type==='meal')chooseMeal(x.value);else if(x.type==='off'){fillProduct(x.value);$('searchResults').style.display='none'}else{let f=x.value;resetFoodForm();$('searchName').value=f.name;portionUnit=f.unit||'g';$('foodUnit').value=portionUnit;portionSize=f.portionSize||(portionUnit==='ml'?250:100);portionName=f.portionName||'1 porcja';$('fGrams').value=portionSize;let favFactor=f.nutritionBasis==='100'?1:100/(f.portionSize||100);setBaseNutrition((f.kcal??0)*favFactor,(f.protein??0)*favFactor,(f.fat??0)*favFactor,(f.sugar??0)*favFactor);nutritionAvailable=true;loadedProductName=f.name;$('searchResults').style.display='none';updateFoodExtras()}})};
  paint(nq.length>=3);
  clearTimeout(liveSearchTimer);
  if(nq.length>=3)liveSearchTimer=setTimeout(async()=>{try{let url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8&fields=product_name,product_name_pl,brands,nutriments,quantity,code';let r=await fetch(url);if(!r.ok)return;let j=await r.json();if(token!==liveSearchToken||normalizeText($('searchName').value)!==nq)return;(j.products||[]).filter(x=>x.product_name||x.product_name_pl).forEach(x=>{let name=x.product_name_pl||x.product_name;if(!all.some(a=>normalizeText(a.label.replace(/^★ /,''))===normalizeText(name))){all.push({type:'off',value:x,label:name+(x.brands?' · '+x.brands:''),sub:'Baza produktów · wybierz, aby pobrać wartości'})}});paint(false)}catch(e){paint(false)}},450);
