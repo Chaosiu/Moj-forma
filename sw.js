@@ -1,5 +1,5 @@
-const CACHE = 'moja-forma-v21-ean-autolookup-add-button';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
+const CACHE = 'moja-forma-v22-glass-drag-reorder';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
