@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v7-meals-reset';
+const CACHE = 'moja-forma-v9-dynamic-nutrition';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
