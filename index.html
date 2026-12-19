@@ -231,7 +231,10 @@ const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const defaults={profile:{height:186,age:null,sex:'',weight:89,goalKcal:2000,activity:1.2,goalProtein:130,goalFat:65,goalSugar:50,goalWaterMl:2500},foods:[],water:[],workouts:[],weights:[{date:today(),kg:89}]};
 let db;try{db=JSON.parse(localStorage.getItem('mojaFormaDB'))||structuredClone(defaults)}catch(e){db=structuredClone(defaults)}
-if(!Array.isArray(db.water))db.water=[];if(!Array.isArray(db.favoriteFoods))db.favoriteFoods=[];if(!db.dailyHistory||typeof db.dailyHistory!=='object')db.dailyHistory={};if(!db.profile.goalWaterMl)db.profile.goalWaterMl=2500;let sugarTeaspoons=0;let selectedFavorite=false;let loadedProductName='';let portionSize=100;let portionUnit='g';let portionName='porcja';let baseNutrition={kcal:0,protein:0,fat:0,sugar:0};let nutritionAvailable=false;let eanLookupTimer=null;let mealDatabase=[];fetch('./meals.json').then(r=>r.ok?r.json():[]).then(x=>{mealDatabase=Array.isArray(x)?x:[];ensureRecipeCatalog();const q=$('searchName')?.value?.trim();if(q)renderLiveSuggestions(q)}).catch(()=>{mealDatabase=[]});
+if(!Array.isArray(db.water))db.water=[];if(!Array.isArray(db.favoriteFoods))db.favoriteFoods=[];if(!db.dailyHistory||typeof db.dailyHistory!=='object')db.dailyHistory={};if(!db.profile)db.profile=structuredClone(defaults.profile);if(!db.profile.goalWaterMl)db.profile.goalWaterMl=2500;
+// Historia bilansu rozpoczyna sie dopiero od pierwszego zapisanego produktu/posilku.
+const firstFoodDate=()=>((db.foods||[]).map(x=>x.date).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort()[0]||null);
+if(!db.profile.trackingStartDate){const first=firstFoodDate();if(first)db.profile.trackingStartDate=first;}let sugarTeaspoons=0;let selectedFavorite=false;let loadedProductName='';let portionSize=100;let portionUnit='g';let portionName='porcja';let baseNutrition={kcal:0,protein:0,fat:0,sugar:0};let nutritionAvailable=false;let eanLookupTimer=null;let mealDatabase=[];fetch('./meals.json').then(r=>r.ok?r.json():[]).then(x=>{mealDatabase=Array.isArray(x)?x:[];ensureRecipeCatalog();const q=$('searchName')?.value?.trim();if(q)renderLiveSuggestions(q)}).catch(()=>{mealDatabase=[]});
 function save(){archiveClosedDays();localStorage.setItem('mojaFormaDB',JSON.stringify(db));render()}
 function fmt(n){return Math.round(n).toLocaleString('pl-PL')}
 function dayFoods(){return db.foods.filter(x=>x.date===today())}
@@ -283,13 +286,14 @@ function calculateDaySummary(key){
 }
 function archiveClosedDays(){
  if(!db.dailyHistory||typeof db.dailyHistory!=='object')db.dailyHistory={};
- const yesterday=shiftDay(today(),-1);
- const dates=[...new Set([...(db.foods||[]).map(x=>x.date),...(db.water||[]).map(x=>x.date),...(db.workouts||[]).map(x=>x.date)].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&x<today()))].sort();
- if(!dates.includes(yesterday))dates.push(yesterday);
- // Odtwarzamy brakujące dni w zakresie istniejących danych, aby starsze wpisy też trafiły do historii.
- const existing=Object.keys(db.dailyHistory);let start=[...dates,...existing].sort()[0]||yesterday;
- let cursor=parseDay(start),end=parseDay(yesterday),guard=0;
- while(cursor<=end&&guard++<4000){const key=dateKey(cursor);if(!db.dailyHistory[key])db.dailyHistory[key]=calculateDaySummary(key);cursor.setDate(cursor.getDate()+1)}
+ const first= db.profile?.trackingStartDate || firstFoodDate();
+ if(!first){db.dailyHistory={};return;}
+ if(!db.profile.trackingStartDate)db.profile.trackingStartDate=first;
+ // Zachowujemy tylko dni, w ktorych rzeczywiscie zapisano spozyte kalorie.
+ const foodDates=[...new Set((db.foods||[]).map(x=>x.date).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&x>=first&&x<today()))].sort();
+ const allowed=new Set(foodDates);
+ for(const key of Object.keys(db.dailyHistory))if(key<first||!allowed.has(key))delete db.dailyHistory[key];
+ for(const key of foodDates)if(!db.dailyHistory[key])db.dailyHistory[key]=calculateDaySummary(key);
 }
 function historyRangeDates(range){
  const t=parseDay(today()),dow=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-dow);
@@ -300,19 +304,19 @@ function historyRangeDates(range){
  else if(range==='thisMonth'){start=new Date(t.getFullYear(),t.getMonth(),1,12);end=t}
  else if(range==='lastMonth'){start=new Date(t.getFullYear(),t.getMonth()-1,1,12);end=new Date(t.getFullYear(),t.getMonth(),0,12)}
  else {start=new Date(t.getFullYear(),0,1,12);end=t}
- const out=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))out.push(dateKey(d));return out;
+ const out=[],first=db.profile?.trackingStartDate||firstFoodDate();if(!first)return out;if(start<parseDay(first))start=parseDay(first);for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))out.push(dateKey(d));return out;
 }
 function summaryForDate(key){
  if(key===today()){
   const intake=dayFoodTotal(key),training=dayWorkouts().reduce((a,w)=>a+Number(w.kcal||0),0),out=passiveToday()+training;
-  return {date:key,intakeKcal:Math.round(intake),expenditureKcal:Math.round(out),trainingKcal:Math.round(training),balanceKcal:Math.round(intake-out),live:true};
+  return {date:key,intakeKcal:Math.round(intake),expenditureKcal:Math.round(out),trainingKcal:Math.round(training),balanceKcal:Math.round(intake-out),live:db.foods.some(x=>x.date===key)};
  }
  return db.dailyHistory[key]||calculateDaySummary(key);
 }
 function renderHistory(){
  if(!$('historyRange'))return;
  const keys=historyRangeDates($('historyRange').value),rows=keys.map(summaryForDate);
- const populated=rows.filter(r=>r.live||db.dailyHistory[r.date]||db.foods.some(x=>x.date===r.date)||db.workouts.some(x=>x.date===r.date));
+ const populated=rows.filter(r=>r.live||db.dailyHistory[r.date]||db.foods.some(x=>x.date===r.date));
  const avg=populated.length?populated.reduce((a,r)=>a+r.balanceKcal,0)/populated.length:null;
  $('historyAverage').textContent=avg===null?'—':(avg>0?'+':'')+fmt(avg)+' kcal';
  $('historyIntake').textContent=populated.length?fmt(populated.reduce((a,r)=>a+r.intakeKcal,0))+' kcal':'—';
@@ -324,7 +328,7 @@ function renderHistory(){
  let svg=`<svg class="history-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Wykres dziennego bilansu kalorii">`;
  ticks.forEach(v=>{svg+=`<line class="${v===0?'zero':'gridline'}" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`});
  let segment=[];const flush=()=>{if(segment.length>1)svg+=`<polyline class="balance-line" points="${segment.join(' ')}"/>`;segment=[]};
- rows.forEach((r,i)=>{const has=r.live||db.dailyHistory[r.date]||db.foods.some(z=>z.date===r.date)||db.workouts.some(z=>z.date===r.date);if(!has){flush();return}const px=x(i),py=y(r.balanceKcal);segment.push(`${px},${py}`);svg+=`<circle class="balance-dot" cx="${px}" cy="${py}" r="4"><title>${r.date}: ${r.balanceKcal>0?'+':''}${r.balanceKcal} kcal</title></circle>`});flush();
+ rows.forEach((r,i)=>{const has=r.live||db.dailyHistory[r.date]||db.foods.some(z=>z.date===r.date);if(!has){flush();return}const px=x(i),py=y(r.balanceKcal);segment.push(`${px},${py}`);svg+=`<circle class="balance-dot" cx="${px}" cy="${py}" r="4"><title>${r.date}: ${r.balanceKcal>0?'+':''}${r.balanceKcal} kcal</title></circle>`});flush();
  const labels=rows.length<=7?rows.map((r,i)=>({r,i})): [0,Math.floor((rows.length-1)/2),rows.length-1].map(i=>({r:rows[i],i}));
  labels.forEach(({r,i})=>{const d=parseDay(r.date);svg+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}</text>`});svg+='</svg>';
  $('historyChartWrap').innerHTML=populated.length?svg:'<div class="empty">Brak danych w wybranym okresie.</div>';
@@ -388,7 +392,7 @@ function render(){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWater=id=>{db.water=db.water.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));});
-$('addFood').onclick=()=>{let name=$('searchName').value.trim(),qty=Number($('fGrams').value),unit=portionUnit;if(!name||!qty||qty<=0){alert('Wybierz produkt i podaj prawidłową ilość.');return}if(!nutritionAvailable){alert('Brak wartości odżywczych. Wyszukaj produkt po EAN lub wpisz wartości ręcznie — nie dodam produktu z zerowymi danymi.');return}let grams=qty,per100=100/Math.max(grams,.01);db.foods.push({id:crypto.randomUUID(),date:today(),name,meal:$('mealType').value,grams,unit,kind:inferKind(name),kcal:(Number($('fKcal').value)||0)*per100,protein:(Number($('fProtein').value)||0)*per100,fat:(Number($('fFat').value)||0)*per100,sugar:(Number($('fSugar').value)||0)*per100});save();resetFoodForm();};
+$('addFood').onclick=()=>{let name=$('searchName').value.trim(),qty=Number($('fGrams').value),unit=portionUnit;if(!name||!qty||qty<=0){alert('Wybierz produkt i podaj prawidłową ilość.');return}if(!nutritionAvailable){alert('Brak wartości odżywczych. Wyszukaj produkt po EAN lub wpisz wartości ręcznie — nie dodam produktu z zerowymi danymi.');return}let grams=qty,per100=100/Math.max(grams,.01);if(!db.profile.trackingStartDate)db.profile.trackingStartDate=today();db.foods.push({id:crypto.randomUUID(),date:today(),name,meal:$('mealType').value,grams,unit,kind:inferKind(name),kcal:(Number($('fKcal').value)||0)*per100,protein:(Number($('fProtein').value)||0)*per100,fat:(Number($('fFat').value)||0)*per100,sugar:(Number($('fSugar').value)||0)*per100});save();resetFoodForm();};
 function positionSearchSuggestions(){
  const input=$('searchName'), results=$('searchResults'), wrap=input?.closest('.product-search-wrap');
  if(!input||!results||!wrap||results.style.display==='none')return;
