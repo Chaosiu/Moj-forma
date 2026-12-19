@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v18-scroll-suggestions';
+const CACHE = 'moja-forma-v19-unified-search';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
