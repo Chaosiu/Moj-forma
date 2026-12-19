@@ -1,5 +1,5 @@
-const CACHE = 'moja-forma-v25-touch-reorder';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
+const CACHE = 'moja-forma-v24-recipes-restored-touch';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
