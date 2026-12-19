@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v27-first-food-history';
+const CACHE = 'moja-forma-v28-nutrients-usda';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
