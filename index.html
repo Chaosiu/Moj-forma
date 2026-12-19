@@ -76,7 +76,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .meal-cat-treat{background:rgba(168,89,116,.96);color:#fff0f4}
 .meal-cat-drink{background:rgba(35,125,151,.96);color:#e8fbff}
 .meal-details{font-size:12px;color:#c2d1df;line-height:1.45}
-.meal-entry{position:relative;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}.meal-entry.dragging{opacity:.72;outline:2px solid rgba(99,190,255,.75);border-radius:12px;background:rgba(38,72,94,.42);box-shadow:0 12px 28px rgba(0,0,0,.3);z-index:3;touch-action:none}.meal-entry.drag-over{border-top:3px solid #63b2ff}.meal-entry .drag-hint{float:right;color:#9eb4c9;font-size:11px;margin-left:8px}.meal-entry .meal-category{cursor:grab}
+.meal-entry{position:relative;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}.meal-entry.dragging{opacity:.72;outline:2px solid rgba(99,190,255,.75);border-radius:12px;background:rgba(38,72,94,.42);box-shadow:0 12px 28px rgba(0,0,0,.3);z-index:3;touch-action:none}.meal-entry.drag-over{border-top:3px solid #63b2ff}.meal-entry .drag-hint{float:right;color:#9eb4c9;font-size:11px;margin-left:8px}.meal-entry .meal-category{cursor:grab}
 nav{background:rgba(7,19,31,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top-color:rgba(100,185,165,.24);box-shadow:0 -8px 28px rgba(0,0,0,.20)}
 nav button.active{background:linear-gradient(135deg,rgba(43,117,91,.82),rgba(31,83,83,.88));box-shadow:inset 0 0 0 1px rgba(108,225,174,.20),0 4px 14px rgba(0,0,0,.16)}
 input,select{background:rgba(7,19,32,.88);border-color:rgba(116,157,179,.38)}
@@ -230,41 +230,56 @@ function render(){
  const specs=[['Białko',m.protein,db.profile.goalProtein,'g'],['Tłuszcze',m.fat,db.profile.goalFat,'g'],['Cukry',m.sugar,db.profile.goalSugar,'g']];
  $('macroBars').innerHTML=specs.map(([n,v,g,u])=>`<div class="macro"><div class="row"><b>${n}</b><span>${v.toFixed(1)} / ${g} ${u}</span></div><div class="bar"><div class="fill" style="width:${Math.min(100,v/Math.max(g,1)*100)}%"></div></div><div class="sub">${Math.round(v/Math.max(g,1)*100)}% dziennego celu</div></div>`).join('');
  const mealClass={'Śniadanie':'meal-cat-breakfast','Drugie śniadanie':'meal-cat-second','Obiad':'meal-cat-lunch','Podwieczorek':'meal-cat-snack','Kolacja':'meal-cat-dinner','Przekąska':'meal-cat-treat','Napój':'meal-cat-drink'};
- const mealHtml=dayFoods().map(x=>`<div class="item meal-entry" data-food-id="${esc(x.id)}"><span class="meal-category ${mealClass[x.meal]||'meal-cat-snack'}">${esc(x.meal||'Posiłek')}</span><span class="drag-hint">☰ Przytrzymaj i przenieś</span><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="event.stopPropagation();delFood('${x.id}')">Usuń</button></div><div class="meal-details">${x.grams} ${x.unit||'g'} · ${fmt(x.kcal*x.grams/100)} kcal · B ${(x.protein*x.grams/100).toFixed(1)} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
+ const mealHtml=dayFoods().map(x=>`<div class="item meal-entry" data-food-id="${esc(x.id)}"><span class="meal-category ${mealClass[x.meal]||'meal-cat-snack'}">${esc(x.meal||'Posiłek')}</span><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="event.stopPropagation();delFood('${x.id}')">Usuń</button></div><div class="meal-details">${x.grams} ${x.unit||'g'} · ${fmt(x.kcal*x.grams/100)} kcal · B ${(x.protein*x.grams/100).toFixed(1)} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
  const waterHtml=dayWater().map(x=>`<div class="item"><div class="row"><b>Woda</b><button class="danger" onclick="delWater('${x.id}')">Usuń</button></div><div class="tag">${x.ml} ml · 0 kcal</div></div>`).join('');$('todayMeals').innerHTML=(mealHtml+waterHtml)||'<div class="empty">Nie dodano jeszcze jedzenia ani napojów.</div>';$('foodList').innerHTML=(mealHtml+waterHtml)||'<div class="empty">Brak produktów.</div>';
  const wh=dayWorkouts().map(x=>`<div class="item"><div class="row"><b>${esc(x.type)}</b><button class="danger" onclick="delWorkout('${x.id}')">Usuń</button></div><div class="tag">${new Date(x.start).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}–${new Date(x.end).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} · ${x.minutes} min · ${x.kcal} kcal całkowitych</div></div>`).join('');
  $('todayWorkouts').innerHTML=wh||'<div class="empty">Nie dodano treningu.</div>';$('workList').innerHTML=[...db.workouts].reverse().map(x=>`<div class="item"><b>${esc(x.type)}</b><div class="tag">${x.date} · ${x.minutes} min · ${x.kcal} kcal</div></div>`).join('')||'<div class="empty">Brak treningów.</div>';
 }
-// Przestawianie zjedzonych produktów przez przytrzymanie i przeciągnięcie.
+// Przestawianie posilkow: dlugie przytrzymanie i przesuwanie palcem (Android/iOS).
 (function enableMealReorder(){
- const host=$('todayMeals');let active=null,timer=null,startY=0,pointerId=null;
- const clear=()=>{if(timer)clearTimeout(timer);timer=null;if(active){active.classList.remove('dragging','drag-over');active=null;}pointerId=null;};
+ const host=$('todayMeals');let active=null,timer=null,startY=0,startX=0,pointerId=null,moved=false;
+ const cancelPending=()=>{if(timer){clearTimeout(timer);timer=null;}};
+ const finish=()=>{
+  cancelPending();
+  if(active){
+   const ids=[...host.querySelectorAll('.meal-entry')].map(el=>el.dataset.foodId);
+   const byId=new Map(db.foods.map(f=>[String(f.id),f]));
+   const ordered=ids.map(id=>byId.get(String(id))).filter(Boolean);
+   let n=0;
+   db.foods=db.foods.map(f=>f.date===today()&&byId.has(String(f.id))?ordered[n++]:f);
+   active.classList.remove('dragging','drag-over');
+   active=null;
+   save();
+  }
+  pointerId=null;moved=false;
+ };
  host.addEventListener('pointerdown',e=>{
-  const item=e.target.closest('.meal-entry');if(!item||e.target.closest('button'))return;
+  const item=e.target.closest('.meal-entry');
+  if(!item||e.target.closest('button'))return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  startY=e.clientY;pointerId=e.pointerId;
-  timer=setTimeout(()=>{active=item;active.classList.add('dragging');try{active.setPointerCapture(pointerId)}catch(_){}},320);
+  cancelPending();active=null;moved=false;startY=e.clientY;startX=e.clientX;pointerId=e.pointerId;
+  const candidate=item;
+  timer=setTimeout(()=>{
+   timer=null;active=candidate;active.classList.add('dragging');
+   try{candidate.setPointerCapture(pointerId)}catch(_){}
+  },420);
  });
  host.addEventListener('pointermove',e=>{
-  if(!active){if(timer&&Math.abs(e.clientY-startY)>12){clearTimeout(timer);timer=null;}return;}
+  if(!active){
+   if(timer&&Math.hypot(e.clientX-startX,e.clientY-startY)>9)cancelPending();
+   return;
+  }
   if(e.cancelable)e.preventDefault();
+  moved=true;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.meal-entry');
   if(!target||target===active||target.parentElement!==host)return;
   const r=target.getBoundingClientRect();
-  target.classList.remove('drag-over');
-  if(e.clientY<r.top+r.height/2)host.insertBefore(active,target);else host.insertBefore(active,target.nextSibling);
+  if(e.clientY<r.top+r.height/2)host.insertBefore(active,target);
+  else host.insertBefore(active,target.nextSibling);
  });
- const finish=()=>{
-  if(timer){clearTimeout(timer);timer=null;}
-  if(active){
-   const ids=[...host.querySelectorAll('.meal-entry')].map(el=>el.dataset.foodId);
-   const byId=new Map(db.foods.map(f=>[String(f.id),f]));const ordered=ids.map(id=>byId.get(String(id))).filter(Boolean);
-   let n=0;db.foods=db.foods.map(f=>f.date===today()&&byId.has(String(f.id))?ordered[n++]:f);
-   active.classList.remove('dragging');active=null;save();
-  }
-  pointerId=null;
- };
- host.addEventListener('pointerup',finish);host.addEventListener('pointercancel',finish);host.addEventListener('lostpointercapture',finish);
+ host.addEventListener('pointerup',finish);
+ host.addEventListener('pointercancel',finish);
+ host.addEventListener('lostpointercapture',()=>{if(active)finish();});
 })();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.delFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save()};window.delWater=id=>{db.water=db.water.filter(x=>x.id!==id);save()};window.delWorkout=id=>{db.workouts=db.workouts.filter(x=>x.id!==id);save()};

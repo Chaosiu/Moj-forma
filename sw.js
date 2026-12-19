@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v22-glass-drag-reorder';
+const CACHE = 'moja-forma-v23-touch-reorder';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
