@@ -1,5 +1,5 @@
-const CACHE = 'moja-forma-v21-energy-scale-5000';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
+const CACHE = 'moja-forma-v21-open-food-facts';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
