@@ -63,8 +63,18 @@ html{background:#07131d}
 body{position:relative;isolation:isolate;min-height:100vh;background:#07131d!important}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(180deg,rgba(4,13,22,.48),rgba(4,13,22,.72) 48%,rgba(4,13,22,.86)),url('./background.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;transform:translateZ(0)}
 .app-header{background-image:linear-gradient(105deg,rgba(7,25,37,.88),rgba(8,38,43,.70)),url('./background.jpg');background-size:cover;background-position:center 24%;box-shadow:0 12px 32px rgba(0,0,0,.24)}
-.card{background:linear-gradient(145deg,rgba(20,39,55,.91),rgba(11,28,42,.91));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(111,194,174,.22);box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.035)}
-.food-card{background:linear-gradient(145deg,rgba(18,42,57,.94),rgba(12,30,44,.94))}
+.card{background:linear-gradient(145deg,rgba(20,39,55,.80),rgba(11,28,42,.77));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-color:rgba(111,194,174,.27);box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045)}
+.food-card{background:linear-gradient(145deg,rgba(18,42,57,.86),rgba(12,30,44,.82))}
+/* Wyraziste etykiety kategorii posilkow na ekranie Dzisiaj */
+.meal-category{display:inline-flex;align-items:center;width:max-content;padding:4px 10px;margin:0 0 7px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.01em;color:#fff;border:1px solid rgba(255,255,255,.20);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.meal-cat-breakfast{background:rgba(181,112,35,.95);color:#fff4df}
+.meal-cat-second{background:rgba(153,101,43,.95);color:#fff4df}
+.meal-cat-lunch{background:rgba(35,133,91,.96);color:#eafff3}
+.meal-cat-snack{background:rgba(133,83,166,.96);color:#fff0ff}
+.meal-cat-dinner{background:rgba(53,105,171,.96);color:#edf6ff}
+.meal-cat-treat{background:rgba(168,89,116,.96);color:#fff0f4}
+.meal-cat-drink{background:rgba(35,125,151,.96);color:#e8fbff}
+.meal-details{font-size:12px;color:#c2d1df;line-height:1.45}
 nav{background:rgba(7,19,31,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top-color:rgba(100,185,165,.24);box-shadow:0 -8px 28px rgba(0,0,0,.20)}
 nav button.active{background:linear-gradient(135deg,rgba(43,117,91,.82),rgba(31,83,83,.88));box-shadow:inset 0 0 0 1px rgba(108,225,174,.20),0 4px 14px rgba(0,0,0,.16)}
 input,select{background:rgba(7,19,32,.88);border-color:rgba(116,157,179,.38)}
@@ -81,7 +91,7 @@ button.secondary{background:rgba(39,62,79,.94)}
 .product-search-wrap{position:relative;z-index:8}
 .product-search-wrap #searchResults{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;margin:0!important;max-height:min(62vh,560px);overflow-y:auto;box-shadow:0 16px 38px rgba(0,0,0,.48);border:1px solid rgba(112,190,177,.32);background:rgba(20,39,56,.98);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .product-search-wrap #searchResults[style*="display: none"]{display:none!important}
-.food-card .product-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.food-card .product-actions button{width:100%;min-width:0;min-height:52px;padding:12px 8px;font-size:14px;font-weight:750}.food-card .product-actions #scan{background:rgba(39,62,79,.94)}.food-card .product-actions #addFood{background-image:linear-gradient(135deg,#268d78,#2471a2)}
+#scan{width:100%;min-height:48px}
 #searchResults::-webkit-scrollbar{width:7px}
 #searchResults::-webkit-scrollbar-track{background:rgba(9,19,33,.25);border-radius:8px}
 #searchResults::-webkit-scrollbar-thumb{background:rgba(105,190,178,.65);border-radius:8px}
@@ -125,7 +135,7 @@ button.secondary{background:rgba(39,62,79,.94)}
    <div id="searchResults" class="note" style="display:none"></div>
   </div>
   <input id="barcode" type="hidden"><button id="lookup" type="button" hidden aria-hidden="true">Szukaj po kodzie</button>
-  <div class="actions product-actions"><button class="secondary" id="scan" type="button">Skanuj kod</button><button id="addFood" type="button">Dodaj produkt</button></div><div id="scanStatus" class="sub" style="margin-top:8px">Zeskanuj kod lub wpisz nazwę/EAN, wyszukaj produkt, a następnie wybierz „Dodaj produkt”.</div>
+  <div class="actions"><button class="secondary" id="scan">Skanuj kod</button></div><div id="scanStatus" class="sub" style="margin-top:8px">Zeskanuj kod aparatem albo wpisz kod lub nazwę produktu w polu powyżej.</div>
   <button type="button" class="secondary" id="clearFoodForm" style="width:100%;margin-top:8px">Wyczyść ekran</button>
   <div id="favoriteAction" style="display:none;margin-top:8px"><button type="button" class="favoriteBtn" id="toggleFavorite">☆ Dodaj do ulubionych</button></div>
   <div id="sugarControls" class="sugarBox" style="display:none"><span>Cukier:</span><button type="button" class="secondary" id="sugarMinus">−</button><b class="sugarCount" id="sugarCount">0</b><button type="button" id="sugarPlus">+ 1 łyżeczka</button><span class="sub">1 łyżeczka = ok. 5 g cukru</span></div>
@@ -137,6 +147,7 @@ button.secondary{background:rgba(39,62,79,.94)}
    <div><label>Tłuszcz / wybrana ilość (g)</label><input id="fFat" type="number" min="0" step=".1"></div><div><label>Cukry / wybrana ilość (g)</label><input id="fSugar" type="number" min="0" step=".1"></div>
    <div><label>Posiłek</label><select id="mealType"><option>Śniadanie</option><option>Drugie śniadanie</option><option>Obiad</option><option>Podwieczorek</option><option>Kolacja</option><option>Przekąska</option><option>Napój</option></select></div>
   </div>
+  <button id="addFood" style="width:100%;margin-top:14px">Dodaj do dzisiejszego spożycia</button>
  </div>
  <div class="card"><h2>Dodane dzisiaj</h2><div id="foodList" class="empty">Brak produktów.</div></div>
 </section>
@@ -216,7 +227,8 @@ function render(){
  $('passiveKcal').textContent=fmt(passive)+' kcal';$('trainingKcal').textContent=fmt(training)+' kcal';
  const specs=[['Białko',m.protein,db.profile.goalProtein,'g'],['Tłuszcze',m.fat,db.profile.goalFat,'g'],['Cukry',m.sugar,db.profile.goalSugar,'g']];
  $('macroBars').innerHTML=specs.map(([n,v,g,u])=>`<div class="macro"><div class="row"><b>${n}</b><span>${v.toFixed(1)} / ${g} ${u}</span></div><div class="bar"><div class="fill" style="width:${Math.min(100,v/Math.max(g,1)*100)}%"></div></div><div class="sub">${Math.round(v/Math.max(g,1)*100)}% dziennego celu</div></div>`).join('');
- const mealHtml=dayFoods().map(x=>`<div class="item"><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="delFood('${x.id}')">Usuń</button></div><div class="tag">${esc(x.meal)} · ${x.grams} ${x.unit||'g'} · ${fmt(x.kcal*x.grams/100)} kcal · B ${(x.protein*x.grams/100).toFixed(1)} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
+ const mealClass={'Śniadanie':'meal-cat-breakfast','Drugie śniadanie':'meal-cat-second','Obiad':'meal-cat-lunch','Podwieczorek':'meal-cat-snack','Kolacja':'meal-cat-dinner','Przekąska':'meal-cat-treat','Napój':'meal-cat-drink'};
+ const mealHtml=dayFoods().map(x=>`<div class="item"><span class="meal-category ${mealClass[x.meal]||'meal-cat-snack'}">${esc(x.meal||'Posiłek')}</span><div class="row"><b>${esc(x.name)}</b><button class="danger" onclick="delFood('${x.id}')">Usuń</button></div><div class="meal-details">${x.grams} ${x.unit||'g'} · ${fmt(x.kcal*x.grams/100)} kcal · B ${(x.protein*x.grams/100).toFixed(1)} g · T ${(x.fat*x.grams/100).toFixed(1)} g · Cukry ${(x.sugar*x.grams/100).toFixed(1)} g</div></div>`).join('');
  const waterHtml=dayWater().map(x=>`<div class="item"><div class="row"><b>Woda</b><button class="danger" onclick="delWater('${x.id}')">Usuń</button></div><div class="tag">${x.ml} ml · 0 kcal</div></div>`).join('');$('todayMeals').innerHTML=(mealHtml+waterHtml)||'<div class="empty">Nie dodano jeszcze jedzenia ani napojów.</div>';$('foodList').innerHTML=(mealHtml+waterHtml)||'<div class="empty">Brak produktów.</div>';
  const wh=dayWorkouts().map(x=>`<div class="item"><div class="row"><b>${esc(x.type)}</b><button class="danger" onclick="delWorkout('${x.id}')">Usuń</button></div><div class="tag">${new Date(x.start).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}–${new Date(x.end).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})} · ${x.minutes} min · ${x.kcal} kcal całkowitych</div></div>`).join('');
  $('todayWorkouts').innerHTML=wh||'<div class="empty">Nie dodano treningu.</div>';$('workList').innerHTML=[...db.workouts].reverse().map(x=>`<div class="item"><b>${esc(x.type)}</b><div class="tag">${x.date} · ${x.minutes} min · ${x.kcal} kcal</div></div>`).join('')||'<div class="empty">Brak treningów.</div>';

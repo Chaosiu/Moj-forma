@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v21-split-scan-add';
+const CACHE = 'moja-forma-v22-meal-labels-glass';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
