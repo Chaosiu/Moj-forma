@@ -1,5 +1,5 @@
 const CACHE = 'moja-forma-v31-compact-search-suggestions';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
