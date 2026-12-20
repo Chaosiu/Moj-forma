@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v34-recipe-shared-food-search';
+const CACHE = 'moja-forma-v36-auto-ingredient-rows-total-weight';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
