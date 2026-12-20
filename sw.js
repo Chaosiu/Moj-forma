@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v31-compact-search-suggestions';
+const CACHE = 'moja-forma-v34-recipe-shared-food-search';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json', './background.jpg'];
 
 self.addEventListener('install', event => {
