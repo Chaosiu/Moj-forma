@@ -1,4 +1,4 @@
-const CACHE = 'moja-forma-v30-required-meal-no-product-notes';
+const CACHE = 'moja-forma-v31-compact-search-suggestions';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './meals.json'];
 
 self.addEventListener('install', event => {
